@@ -38,6 +38,7 @@ exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.ruff]
 line-length = 110
+extend-exclude = ["projetos"]  # projetos completos, cada um com seus próprios testes no CI
 target-version = "py310"
 
 [tool.ruff.lint]
