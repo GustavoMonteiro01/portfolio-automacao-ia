@@ -1,0 +1,50 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "ruff>=0.6"
+      - name: Lint
+        run: ruff check .
+      - name: Formatação
+        run: ruff format --check .
+
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[dev]"
+      - name: Testes com cobertura mínima de 90%
+        run: python -m pytest --cov --cov-report=term-missing
+      - name: Auditoria de exemplo (deve apontar os 3 problemas plantados)
+        run: |
+          set +e
+          python -m exemplos.auditoria_markup.auditoria exemplos/auditoria_markup/dados_exemplo.csv
+          test $? -eq 1
+      - name: KPIs em SQL (regras de qualidade precisam passar)
+        run: python -m exemplos.sql.kpis
+      - name: Coleta de API local com retry e armazém de documentos
+        run: python -m exemplos.api_coleta.demo

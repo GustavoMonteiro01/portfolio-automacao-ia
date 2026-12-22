@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img"><title>Painel do monitor de resgates com dados fictícios</title><rect width="900" height="450" rx="10" fill="#ffffff" stroke="#dddddd"/><text x="32" y="44" font-size="22" fill="#191919" font-weight="700">Monitor de resgates</text>
+<text x="32" y="66" font-size="13" fill="#666666" font-weight="400">Dados fictícios, gerados pelo próprio exemplo. Fonte: consultas SQL desta pasta.</text>
+<text x="32" y="106" font-size="13" fill="#666666" font-weight="400">Pedidos</text>
+<text x="32" y="138" font-size="28" fill="#191919" font-weight="700">600</text>
+<text x="244" y="106" font-size="13" fill="#666666" font-weight="400">Vouchers emitidos</text>
+<text x="244" y="138" font-size="28" fill="#191919" font-weight="700">593</text>
+<text x="456" y="106" font-size="13" fill="#666666" font-weight="400">Taxa de falha real</text>
+<text x="456" y="138" font-size="28" fill="#191919" font-weight="700">1,2%</text>
+<text x="668" y="106" font-size="13" fill="#666666" font-weight="400">Taxa de resgate</text>
+<text x="668" y="138" font-size="28" fill="#191919" font-weight="700">67,8%</text>
+<path stroke="#dddddd" d="M32 162H868"/>
+<text x="32" y="194" font-size="15" fill="#191919" font-weight="600">Falha por parceiro: contar tentativas infla a taxa</text>
+<rect x="32" y="207" width="11" height="11" rx="2" fill="#257de0"/>
+<text x="49" y="217" font-size="12" fill="#666666" font-weight="400">Por pedido (status final)</text>
+<rect x="212" y="207" width="11" height="11" rx="2" fill="#a3a3a3"/>
+<text x="229" y="217" font-size="12" fill="#666666" font-weight="400">Por linha do arquivo</text>
+<text x="32" y="247" font-size="13" fill="#191919" font-weight="400">Parceiro A</text>
+<text x="167" y="247" font-size="13" fill="#191919" font-weight="600">0,0%</text>
+<text x="32" y="275" font-size="13" fill="#191919" font-weight="400"></text>
+<path fill="#a3a3a3" d="M160 262h36.9q4 0 4 4v10q0 4 -4 4h-36.9z"/>
+<text x="207.886" y="275" font-size="13" fill="#191919" font-weight="600">6,0%</text>
+<text x="32" y="303" font-size="13" fill="#191919" font-weight="400">Parceiro B</text>
+<text x="167" y="303" font-size="13" fill="#191919" font-weight="600">0,0%</text>
+<text x="32" y="331" font-size="13" fill="#191919" font-weight="400"></text>
+<path fill="#a3a3a3" d="M160 318h76.1q4 0 4 4v10q0 4 -4 4h-76.1z"/>
+<text x="247.136" y="331" font-size="13" fill="#191919" font-weight="600">11,8%</text>
+<text x="32" y="359" font-size="13" fill="#191919" font-weight="400">Parceiro C</text>
+<path fill="#257de0" d="M160 346h19.6q4 0 4 4v10q0 4 -4 4h-19.6z"/>
+<text x="190.646" y="359" font-size="13" fill="#191919" font-weight="600">3,5%</text>
+<text x="32" y="387" font-size="13" fill="#191919" font-weight="400"></text>
+<path fill="#a3a3a3" d="M160 374h196.0q4 0 4 4v10q0 4 -4 4h-196.0z"/>
+<text x="367" y="387" font-size="13" fill="#191919" font-weight="600">29,4%</text>
+<path stroke="#dddddd" d="M160 230V396"/>
+<text x="480" y="194" font-size="15" fill="#191919" font-weight="600">Tempo médio até emitir (minutos)</text>
+<text x="480" y="223" font-size="13" fill="#191919" font-weight="400">Parceiro A</text>
+<path fill="#257de0" d="M608 210h163.5q4 0 4 4v10q0 4 -4 4h-163.5z"/>
+<text x="782.488" y="223" font-size="13" fill="#191919" font-weight="600">17,0</text>
+<text x="480" y="251" font-size="13" fill="#191919" font-weight="400">Parceiro B</text>
+<path fill="#257de0" d="M608 238h169.4q4 0 4 4v10q0 4 -4 4h-169.4z"/>
+<text x="788.399" y="251" font-size="13" fill="#191919" font-weight="600">17,6</text>
+<text x="480" y="279" font-size="13" fill="#191919" font-weight="400">Parceiro C</text>
+<path fill="#257de0" d="M608 266h196.0q4 0 4 4v10q0 4 -4 4h-196.0z"/>
+<text x="815" y="279" font-size="13" fill="#191919" font-weight="600">20,3</text>
+<path stroke="#dddddd" d="M608 206V288"/>
+<text x="480" y="330" font-size="15" fill="#191919" font-weight="600">Vouchers resgatados por catálogo (% dos emitidos)</text>
+<text x="480" y="359" font-size="13" fill="#191919" font-weight="400">Catálogo Indústria</text>
+<path fill="#257de0" d="M608 346h139.6q4 0 4 4v10q0 4 -4 4h-139.6z"/>
+<text x="758.62" y="359" font-size="13" fill="#191919" font-weight="600">71,8%</text>
+<text x="480" y="387" font-size="13" fill="#191919" font-weight="400">Catálogo Serviços</text>
+<path fill="#257de0" d="M608 374h124.7q4 0 4 4v10q0 4 -4 4h-124.7z"/>
+<text x="743.72" y="387" font-size="13" fill="#191919" font-weight="600">64,4%</text>
+<text x="480" y="415" font-size="13" fill="#191919" font-weight="400">Catálogo Varejo</text>
+<path fill="#257de0" d="M608 402h131.0q4 0 4 4v10q0 4 -4 4h-131.0z"/>
+<text x="749.98" y="415" font-size="13" fill="#191919" font-weight="600">67,5%</text>
+<path stroke="#dddddd" d="M608 342V424"/></svg>
