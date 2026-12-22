@@ -1,0 +1,13 @@
+{
+  "url": "${LLM_URL}",
+  "modelo": "${LLM_MODELO}",
+  "cabecalhos": { "Authorization": "Bearer ${LLM_CHAVE}" },
+  "corpo": {
+    "model": "{modelo}",
+    "messages": [
+      { "role": "system", "content": "{sistema}" },
+      { "role": "user", "content": "{usuario}" }
+    ]
+  },
+  "resposta": "choices.0.message.content"
+}

@@ -1,0 +1,13 @@
+.env
+config/*.local.json
+dados/
+*.db
+*.db-shm
+*.db-wal
+*.csv
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+build/
+dist/

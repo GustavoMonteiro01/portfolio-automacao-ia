@@ -1,0 +1,53 @@
+{
+  "fuso": "America/Sao_Paulo",
+  "ddi_padrao": "55",
+  "gestor": { "nome": "Gestor Comercial", "email": "gestor@exemplo.com" },
+  "executivos": [
+    { "id": "exec-a", "nome": "Executivo A", "email": "exec-a@exemplo.com", "crm_id": "101", "ativo": true },
+    { "id": "exec-b", "nome": "Executivo B", "email": "exec-b@exemplo.com", "crm_id": "102", "ativo": true },
+    { "id": "exec-c", "nome": "Executivo C", "email": "exec-c@exemplo.com", "crm_id": "103", "ativo": true },
+    { "id": "exec-d", "nome": "Executivo D", "email": "exec-d@exemplo.com", "crm_id": "104", "ativo": true }
+  ],
+  "filas": {
+    "geral": ["exec-a", "exec-b", "exec-c", "exec-d"],
+    "grandes_contas": ["exec-b", "exec-c", "exec-d"]
+  },
+  "porte": {
+    "limite": 500,
+    "fila_acima": "grandes_contas",
+    "fila_padrao": "geral",
+    "faixas": { "Até 149": 149, "De 150 a 499": 499, "Até 500": 500, "Acima de 500": 501 }
+  },
+  "rodizio": { "modo": "fila", "janela_volume_dias": 30 },
+  "carteira": { "status_livres": ["livre"] },
+  "posse_provisoria_dias": 90,
+  "identificacao": {
+    "nome_exato": "confirmar",
+    "dominios_genericos": [
+      "gmail.com", "hotmail.com", "hotmail.com.br", "outlook.com", "outlook.com.br", "live.com",
+      "yahoo.com", "yahoo.com.br", "icloud.com", "me.com", "uol.com.br", "bol.com.br", "terra.com.br",
+      "ig.com.br", "proton.me", "protonmail.com", "webmail.exemplo.com",
+      "facebook.com", "instagram.com", "linkedin.com", "linktr.ee"
+    ]
+  },
+  "oportunidade": { "espera_min": 30, "intervalo_min": 5, "tolerancia_min": 10 },
+  "sla": { "lembrete_min": 90, "alerta_min": 120 },
+  "expediente": { "dias": [0, 1, 2, 3, 4], "inicio": "09:00", "fim": "18:00", "feriados": [] },
+  "analise": { "tempo_limite_s": 20, "confianca_minima": 0.7 },
+  "pesquisa": {
+    "ativa": true,
+    "tempo_limite_s": 60,
+    "paginas": ["/", "/sobre", "/quem-somos", "/a-empresa", "/carreiras"],
+    "criterios": [
+      { "id": "ramo", "nome": "Ramo de atuação", "pergunta": "O que a empresa faz e para quem vende?" },
+      { "id": "porte", "nome": "Porte", "pergunta": "Há número de colaboradores, unidades ou lojas?" },
+      { "id": "presenca", "nome": "Presença", "pergunta": "Em quais cidades, estados ou países ela atua?" },
+      { "id": "pessoas", "nome": "Cultura e pessoas", "pergunta": "O que ela diz sobre equipe, benefícios ou reconhecimento?" },
+      { "id": "momento", "nome": "Momento da empresa", "pergunta": "Há expansão, aniversário, prêmio, fusão ou lançamento recente?" },
+      { "id": "relacao", "nome": "Relação com o pedido", "pergunta": "O que no material tem ligação direta com o pedido do lead?" }
+    ]
+  },
+  "avisos": { "canais": ["email"] },
+  "diario": { "hora": "07:00" },
+  "retencao_dias": 180
+}

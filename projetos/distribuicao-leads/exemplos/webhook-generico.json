@@ -1,0 +1,16 @@
+{
+  "id": "conversao-0001",
+  "data": "2030-01-07T09:12:04-03:00",
+  "formulario": "pagina-principal",
+  "origem": "busca paga",
+  "lead": {
+    "nome": "Pessoa Exemplo",
+    "cargo": "Analista de RH",
+    "email": "pessoa@empresa-alfa.exemplo.com",
+    "telefone": "(11) 90000-0001",
+    "empresa": "Empresa Alfa Ltda",
+    "site": "https://empresa-alfa.exemplo.com",
+    "porte": "De 150 a 499",
+    "motivo": "Quero uma proposta para reconhecer a equipe"
+  }
+}

@@ -1,0 +1,23 @@
+name: distribuicao-leads
+on:
+  push:
+    paths: ["projetos/distribuicao-leads/**", ".github/workflows/distribuicao-leads.yml"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projetos/distribuicao-leads
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -W error::ResourceWarning -m unittest discover -s tests -v
+      - run: python -m distribuicao_leads demo

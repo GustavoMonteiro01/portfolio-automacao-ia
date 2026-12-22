@@ -1,0 +1,46 @@
+{
+  "formularios": {
+    "generico": {
+      "cabecalho_token": "X-Webhook-Token",
+      "variavel_token": "WEBHOOK_TOKEN",
+      "chave": ["id", "data", "formulario"],
+      "campos": {
+        "email": "lead.email",
+        "telefone": "lead.telefone",
+        "nome": "lead.nome",
+        "cargo": "lead.cargo",
+        "empresa": "lead.empresa",
+        "site": "lead.site",
+        "porte": "lead.porte",
+        "motivo": "lead.motivo",
+        "origem": "origem",
+        "formulario": "formulario"
+      }
+    },
+    "automacao-marketing": {
+      "cabecalho_token": "X-Webhook-Token",
+      "variavel_token": "WEBHOOK_TOKEN",
+      "aceitar": { "tipo_evento": ["conversao"] },
+      "chave": ["contato.id", "data_evento", "formulario"],
+      "campos": {
+        "email": "contato.email",
+        "telefone": ["contato.celular", "contato.telefone"],
+        "nome": "contato.nome",
+        "cargo": "contato.cargo",
+        "empresa": "contato.empresa.nome",
+        "site": "contato.site",
+        "porte": "contato.campos.porte",
+        "motivo": "contato.campos.motivo",
+        "origem": "contato.origem",
+        "formulario": "formulario"
+      }
+    }
+  },
+  "crm": {
+    "cabecalho_token": "X-Webhook-Token",
+    "variavel_token": "WEBHOOK_TOKEN",
+    "campo_tarefa_id": "tarefa.id",
+    "campo_situacao": "tarefa.situacao",
+    "valores_concluida": ["concluida"]
+  }
+}

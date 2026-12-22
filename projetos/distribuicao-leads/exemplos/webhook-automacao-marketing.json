@@ -1,0 +1,15 @@
+{
+  "tipo_evento": "conversao",
+  "formulario": "pagina-fim-de-ano",
+  "data_evento": "2030-01-07T09:12:04-03:00",
+  "contato": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "nome": "Pessoa Exemplo",
+    "email": "pessoa@empresa-beta.exemplo.com",
+    "cargo": "Gerente de RH",
+    "celular": "+55 11 90000-0002",
+    "empresa": { "nome": "Empresa Beta S.A." },
+    "origem": "Busca Paga",
+    "campos": { "porte": "Acima de 500", "motivo": "Campanha de fim de ano para a equipe" }
+  }
+}

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "distribuicao-leads"
+version = "1.0.0"
+description = "Distribuição automática de leads com carteira, rodízio e agentes de IA, para qualquer CRM"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["tzdata; platform_system == 'Windows'"]
+
+[tool.setuptools.packages.find]
+include = ["distribuicao_leads*"]

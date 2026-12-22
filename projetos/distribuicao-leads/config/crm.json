@@ -1,0 +1,68 @@
+{
+  "url_base": "${CRM_URL}",
+  "cabecalhos": { "Authorization": "Bearer ${CRM_TOKEN}" },
+  "tempo_limite_s": 15,
+  "operacoes": {
+    "contatos_por_email": { "metodo": "GET", "caminho": "/contatos?email={email}", "lista": "itens" },
+    "contatos_por_telefone": { "metodo": "GET", "caminho": "/contatos?telefone={telefone_digitos}", "lista": "itens" },
+    "obter_empresa": { "metodo": "GET", "caminho": "/empresas/{id}" },
+    "listar_empresas": {
+      "metodo": "GET",
+      "caminho": "/empresas?pagina={pagina}&tamanho={tamanho}",
+      "lista": "itens",
+      "paginacao": { "inicio": 1, "tamanho": 100 }
+    },
+    "obter_usuario": {
+      "metodo": "GET",
+      "caminho": "/usuarios/{id}",
+      "campo_ativo": "ativo",
+      "valores_ativo": [true]
+    },
+    "oportunidades_por_email": { "metodo": "GET", "caminho": "/oportunidades?email={email}", "lista": "itens" },
+    "oportunidades_por_telefone": { "metodo": "GET", "caminho": "/oportunidades?telefone={telefone_digitos}", "lista": "itens" },
+    "listar_oportunidades": {
+      "metodo": "GET",
+      "caminho": "/oportunidades?situacao=aberta&pagina={pagina}&tamanho={tamanho}",
+      "lista": "itens",
+      "paginacao": { "inicio": 1, "tamanho": 100 }
+    },
+    "atualizar_oportunidade": {
+      "metodo": "PATCH",
+      "caminho": "/oportunidades/{id}",
+      "corpo": {
+        "responsavel": { "id": "{dono_id}" },
+        "campos": {
+          "decisao_entrega": "{decisao}",
+          "motivo_entrega": "{motivo_decisao}",
+          "resumo_ia": "{resumo_analise}",
+          "pesquisa_empresa": "{resumo_pesquisa}"
+        }
+      }
+    },
+    "criar_tarefa": {
+      "metodo": "POST",
+      "caminho": "/tarefas",
+      "id": "id",
+      "corpo": {
+        "titulo": "{titulo}",
+        "descricao": "{descricao}",
+        "prazo": "{prazo}",
+        "responsavel": { "id": "{dono_id}" },
+        "contato": { "id": "{contato_id}" },
+        "oportunidade": { "id": "{oportunidade_id}" }
+      }
+    }
+  },
+  "leitura": {
+    "contato": { "id": "id", "nome": "nome", "empresa_id": "empresa.id", "dono_id": "responsavel.id" },
+    "empresa": {
+      "id": "id",
+      "nome": "nome",
+      "dono_id": "responsavel.id",
+      "status": "status_carteira",
+      "porte": "porte",
+      "dominios": "dominios"
+    },
+    "oportunidade": { "id": "id", "dono_id": "responsavel.id", "criada_em": "criada_em", "link": "link" }
+  }
+}
