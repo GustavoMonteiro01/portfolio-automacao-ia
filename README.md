@@ -3,6 +3,7 @@
 ![testes](https://github.com/GustavoMonteiro01/portfolio-automacao-ia/actions/workflows/testes.yml/badge.svg)
 ![painel-saldos](https://github.com/GustavoMonteiro01/portfolio-automacao-ia/actions/workflows/painel-saldos.yml/badge.svg)
 ![distribuicao-leads](https://github.com/GustavoMonteiro01/portfolio-automacao-ia/actions/workflows/distribuicao-leads.yml/badge.svg)
+![relatorios-em-paineis](https://github.com/GustavoMonteiro01/portfolio-automacao-ia/actions/workflows/relatorios-em-paineis.yml/badge.svg)
 
 Projetos que conduzi entre **operações, comercial e tecnologia**: conciliação e qualidade de dados, integração por webhook e API, auditorias automáticas e agentes de IA.
 
@@ -13,10 +14,11 @@ Todo case traz objetivo, status e meu papel; os entregues também mostram o que 
 |---|---|---|
 | [**Painel de saldos**](projetos/painel-saldos) | BI de ponta a ponta: SQL no PostgreSQL, API com contrato OpenAPI, tela com indicadores, alertas e exportação | SQL e API contra um PostgreSQL real |
 | [**Distribuição automática de leads**](projetos/distribuicao-leads) | Serviço em Python: webhook, carteira, rodízio, integração com CRM e agente de IA que cita a fonte | 53 testes e demonstração com 8 cenários |
+| [**Relatórios em painéis**](projetos/relatorios-em-paineis) | Estudo e protótipo: como trocar planilhas por painel ou tela de consulta, com filtros, comparação de períodos e exportação | Tela conferida em um navegador real |
 
 [![Painel de saldos com dados fictícios](projetos/painel-saldos/docs/img/visao-geral.png)](projetos/painel-saldos)
 
-Os dois estão **em andamento**: funcionam com dados fictícios e ainda não estão em produção.
+Os três usam dados fictícios e ainda não estão em produção. Os dois primeiros estão **em andamento**; o terceiro é um **estudo com protótipo**.
 
 ## Comece por aqui (5 minutos)
 1. [Case 04 · Conciliação](cases/04-conciliacao-parceiros.md): por que o grão da tabela muda a taxa de falha, com a regra em Python e em SQL.
@@ -82,6 +84,7 @@ exemplos/auditoria_markup/  cálculo e classificação de markup, CSV no formato
 exemplos/api_coleta/        cliente HTTP com retry e paginação, armazém de documentos JSON
 projetos/painel-saldos/      SQL, API, tela e testes do painel de saldos
 projetos/distribuicao-leads/ serviço de distribuição de leads, com documentação e testes
+projetos/relatorios-em-paineis/ estudo, tela e teste: de planilha para painel ou consulta
 tests/                      testes pytest (parametrize, fixtures)
 ```
 

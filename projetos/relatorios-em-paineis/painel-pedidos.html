@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de pedidos · dados fictícios</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#171b26;--ink2:#565d6d;--line:#dfe2e8;--azul:#1d5fd1;--claro:#c3cad6;--verm:#b3261e;--ambar:#8a5a00;--verde:#1b6e3c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1160px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:24px;margin:0}h2{font-size:15px;margin:0 0 12px}
+.topo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}.aviso{color:var(--ink2);font-size:13px;margin:2px 0 0}
+.bloco{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.filtros{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+label{font-size:13px;color:var(--ink2);display:block}
+select,input{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);padding:8px 10px;border:1px solid #8a92a3;border-radius:6px;background:#fff}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:9px 14px}
+.btn.sec{background:#fff;color:var(--ink);border-color:#8a92a3}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.card{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;color:inherit}
+.card:hover{border-color:var(--ink)}.card[aria-pressed=true]{border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul)}
+.card span{display:block;font-size:13px;color:var(--ink2)}.card strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.duas{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+svg{display:block;width:100%;height:auto}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-bottom:6px}.leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px}
+.rk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-bottom:9px}.rk div{grid-column:1/-1;height:6px;border-radius:3px;background:#eceef2}.rk div i{display:block;height:6px;border-radius:3px;background:var(--azul)}
+.tab{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{border:0;background:none;font-weight:600;padding:0;color:inherit}.num{text-align:right;font-variant-numeric:tabular-nums}
+.st{font-weight:600}.Cancelado,.Reembolsado{color:var(--verm)}.Pendente{color:var(--ambar)}.Concluído{color:var(--verde)}
+.pe{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}.pe div{display:flex;gap:8px;align-items:center}
+@media(max-width:820px){.filtros,.cards{grid-template-columns:1fr 1fr}.duas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topo">
+    <div><h1>Pedidos</h1><p class="aviso">Demonstração com dados fictícios. Hoje = 30/11/2026.</p></div>
+    <div class="acoes"><button class="btn sec" id="limpar">Limpar filtros</button> <button class="btn" id="exportar">Exportar o que está filtrado</button></div>
+  </div>
+  <section class="bloco filtros" aria-label="Filtros">
+    <label>Período<select id="dias"><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></label>
+    <label>Parceiro<select id="parceiro"></select></label>
+    <label>Situação<select id="status"></select></label>
+    <label>Buscar pedido ou parceiro<input id="busca" type="search" autocomplete="off"></label>
+  </section>
+  <section class="cards" id="cards" aria-label="Indicadores"></section>
+  <div class="duas">
+    <section class="bloco"><h2>Pedidos por dia</h2><div class="leg"><span><i style="background:var(--azul)"></i>Período atual</span><span><i style="background:var(--claro)"></i>Período anterior</span></div><div id="grafico"></div></section>
+    <section class="bloco"><h2>Valor por parceiro</h2><div id="ranking"></div></section>
+  </div>
+  <section class="bloco"><h2 id="titulo-lista" aria-live="polite"></h2>
+    <div class="tab"><table><thead id="cab"></thead><tbody id="linhas"></tbody></table></div>
+    <div class="pe"><span id="faixa"></span><div><button class="btn sec" id="ant">Anterior</button><button class="btn sec" id="prox">Próxima</button></div></div>
+  </section>
+</main>
+<script>
+"use strict";
+// ---------- dados fictícios, sempre iguais (gerador com semente fixa) ----------
+const HOJE = Date.UTC(2026, 10, 30), DIA = 864e5, POR_PAGINA = 20;
+const PARCEIROS = ["Loja Aurora", "Mercado Bosque", "Cine Cometa", "Livraria Duna", "Esporte Eixo", "Farmácia Foz", "Café Girassol", "Casa Horizonte"];
+const SITUACOES = ["Concluído", "Pendente", "Cancelado", "Reembolsado"];
+let semente = 2026;
+const sorteio = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+const PEDIDOS = [];
+for (let d = 59; d >= 0; d--) {
+  const quantidade = 9 + Math.floor(sorteio() * 9) + (d < 30 ? 2 : 0);
+  for (let i = 0; i < quantidade; i++) {
+    const s = sorteio();
+    PEDIDOS.push({
+      id: "P-" + (10001 + PEDIDOS.length), data: HOJE - d * DIA,
+      parceiro: PARCEIROS[Math.floor(sorteio() ** 1.6 * PARCEIROS.length)],
+      status: s < .86 ? "Concluído" : s < .91 ? "Pendente" : s < .96 ? "Cancelado" : "Reembolsado",
+      valor: [25, 50, 80, 100, 150, 200][Math.floor(sorteio() * 6)],
+    });
+  }
+}
+
+// ---------- regras ----------
+const PADRAO = { dias: "30", parceiro: "", status: "", busca: "", ordem: "data", sentido: "desc", pagina: "1" };
+const estado = { ...PADRAO };
+const semAcento = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// "recuo" = 0 para o período atual e 1 para o anterior, sempre com a mesma duração
+function filtrar(recuo = 0, usarStatus = true) {
+  const n = Number(estado.dias), fim = HOJE - recuo * n * DIA, inicio = fim - (n - 1) * DIA, b = semAcento(estado.busca.trim());
+  return PEDIDOS.filter(p => p.data >= inicio && p.data <= fim &&
+    (!estado.parceiro || p.parceiro === estado.parceiro) &&
+    (!usarStatus || !estado.status || p.status === estado.status) &&
+    (!b || semAcento(p.id + " " + p.parceiro).includes(b)));
+}
+const soma = l => l.reduce((t, p) => t + p.valor, 0);
+function ordenar(lista) {
+  const k = estado.ordem, s = estado.sentido === "asc" ? 1 : -1;
+  return [...lista].sort((a, b) => (typeof a[k] === "number" ? a[k] - b[k] : a[k].localeCompare(b[k], "pt-BR")) * s || a.id.localeCompare(b.id));
+}
+
+// ---------- endereço com os filtros: dá para mandar a consulta pronta ----------
+function lerEndereco() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  Object.assign(estado, PADRAO);
+  const aceita = { dias: ["7", "30"], parceiro: PARCEIROS, status: SITUACOES, ordem: ["id", "data", "parceiro", "status", "valor"], sentido: ["asc", "desc"] };
+  for (const k in aceita) if (aceita[k].includes(q.get(k))) estado[k] = q.get(k);
+  estado.busca = (q.get("busca") || "").slice(0, 60);
+  if (/^[1-9]\d{0,4}$/.test(q.get("pagina"))) estado.pagina = q.get("pagina");
+}
+function gravarEndereco() {
+  const q = new URLSearchParams();
+  for (const k in PADRAO) if (estado[k] !== PADRAO[k]) q.set(k, estado[k]);
+  history.replaceState(null, "", "#" + q);
+}
+
+// ---------- tela ----------
+const $ = id => document.getElementById(id);
+const num = v => v.toLocaleString("pt-BR"), real = v => "R$ " + num(Math.round(v));
+const data = t => new Date(t).toLocaleDateString("pt-BR", { timeZone: "UTC" });
+const variacao = (a, b) => b ? `${a >= b ? "+" : "−"}${Math.abs((a / b - 1) * 100).toFixed(1).replace(".", ",")}% vs. anterior` : "sem base anterior";
+function mudar(novo) { Object.assign(estado, { pagina: "1" }, novo); gravarEndereco(); desenhar(); }
+
+function desenhar() {
+  for (const k of ["dias", "parceiro", "status", "busca"]) if ($(k).value !== estado[k]) $(k).value = estado[k];
+  const base = filtrar(0, false), antes = filtrar(1, false), lista = ordenar(filtrar());
+  const conta = (l, s) => l.filter(p => p.status === s).length;
+  const cards = [["Pedidos", num(base.length), variacao(base.length, antes.length), ""], ["Valor, todas as situações", real(soma(base)), variacao(soma(base), soma(antes)), ""],
+    ...["Pendente", "Cancelado", "Reembolsado"].map(s => [s + "s", num(conta(base, s)), `${num(conta(antes, s))} no anterior`, s])];
+  $("cards").innerHTML = cards.map(c => `<button class="card" data-status="${c[3]}" aria-pressed="${!!c[3] && c[3] === estado.status}"><span>${c[0]}</span><strong>${c[1]}</strong><span>${c[2]}</span></button>`).join("");
+  desenharGrafico(filtrar(), filtrar(1));
+  const total = PARCEIROS.map(n => [n, soma(lista.filter(p => p.parceiro === n))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  $("ranking").innerHTML = total.map(([n, v]) => `<div class="rk" style="background:none;height:auto"><span>${n}</span><b>${real(v)}</b><div><i style="width:${v / total[0][1] * 100}%"></i></div></div>`).join("") || "Nenhum pedido com estes filtros.";
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA)), pag = Math.min(Number(estado.pagina), paginas), ini = (pag - 1) * POR_PAGINA;
+  estado.pagina = String(pag);
+  $("titulo-lista").textContent = `${num(lista.length)} ${lista.length === 1 ? "pedido" : "pedidos"} no filtro · ${real(soma(lista))}`;
+  $("cab").innerHTML = "<tr>" + [["id", "Pedido"], ["data", "Data"], ["parceiro", "Parceiro"], ["status", "Situação"], ["valor", "Valor"]].map(([k, r]) => {
+    const ativo = estado.ordem === k;
+    return `<th class="${k === "valor" ? "num" : ""}" aria-sort="${ativo ? (estado.sentido === "asc" ? "ascending" : "descending") : "none"}"><button data-ordem="${k}">${r}${ativo ? (estado.sentido === "asc" ? " ↑" : " ↓") : ""}</button></th>`;
+  }).join("") + "</tr>";
+  $("linhas").innerHTML = lista.slice(ini, ini + POR_PAGINA).map(p => `<tr><td>${p.id}</td><td>${data(p.data)}</td><td>${p.parceiro}</td><td class="st ${p.status}">${p.status}</td><td class="num">${real(p.valor)}</td></tr>`).join("") || '<tr><td colspan="5">Nenhum pedido com estes filtros.</td></tr>';
+  $("faixa").textContent = lista.length ? `${ini + 1} a ${Math.min(ini + POR_PAGINA, lista.length)} de ${num(lista.length)}` : "0 pedidos";
+  $("ant").disabled = pag === 1; $("prox").disabled = pag === paginas; $("exportar").disabled = !lista.length;
+}
+function desenharGrafico(atual, anterior) {
+  const n = Number(estado.dias), W = 700, H = 290, base = 260, x0 = 34, passo = (W - x0 - 12) / n;
+  const porDia = (l, fim) => { const v = Array(n).fill(0); l.forEach(p => v[n - 1 - Math.round((fim - p.data) / DIA)]++); return v; };
+  const a = porDia(atual, HOJE), b = porDia(anterior, HOJE - n * DIA), topo = Math.max(4, Math.ceil(Math.max(...a, ...b) / 4) * 4), y = v => base - v / topo * 245;
+  let s = "";
+  for (let i = 0; i <= 4; i++) s += `<line x1="${x0}" x2="${W}" y1="${y(topo * i / 4)}" y2="${y(topo * i / 4)}" stroke="#e6e8ed"/><text x="${x0 - 8}" y="${y(topo * i / 4) + 4}" text-anchor="end">${topo * i / 4}</text>`;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * passo, l = passo * .38, dia = HOJE - (n - 1 - i) * DIA;
+    s += `<g><title>${data(dia)}: ${a[i]} pedidos; ${data(dia - n * DIA)}: ${b[i]}</title><rect x="${x + passo * .1}" width="${l}" y="${y(b[i])}" height="${base - y(b[i])}" fill="#c3cad6"/><rect x="${x + passo * .5}" width="${l}" y="${y(a[i])}" height="${base - y(a[i])}" fill="#1d5fd1"/></g>`;
+    if (n === 7 || i % 5 === 4) s += `<text x="${x + passo / 2}" y="${base + 18}" text-anchor="middle">${data(dia).slice(0, 5)}</text>`;
+  }
+  $("grafico").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pedidos por dia: ${atual.length} no período atual e ${anterior.length} no anterior" font-size="12" fill="#565d6d">${s}</svg>`;
+}
+// CSV no formato do Excel brasileiro: ponto e vírgula e BOM
+function gerarCsv() {
+  return "\ufeff" + [["Pedido", "Data", "Parceiro", "Situação", "Valor"], ...ordenar(filtrar()).map(p => [p.id, data(p.data), p.parceiro, p.status, p.valor.toFixed(2).replace(".", ",")])].map(l => l.join(";")).join("\r\n");
+}
+
+// ---------- eventos ----------
+$("parceiro").innerHTML = '<option value="">Todos</option>' + PARCEIROS.map(p => `<option>${p}</option>`).join("");
+$("status").innerHTML = '<option value="">Todas</option>' + SITUACOES.map(p => `<option>${p}</option>`).join("");
+for (const k of ["dias", "parceiro", "status"]) $(k).addEventListener("change", e => mudar({ [k]: e.target.value }));
+$("busca").addEventListener("input", e => mudar({ busca: e.target.value.slice(0, 60) }));
+$("cards").addEventListener("click", e => { const c = e.target.closest("button"); if (!c) return; const s = c.dataset.status; mudar({ status: s === estado.status ? "" : s }); document.querySelector(`.card[data-status="${s}"]`).focus(); });
+$("cab").addEventListener("click", e => { const k = e.target.dataset.ordem; if (!k) return; mudar({ ordem: k, sentido: estado.ordem === k && estado.sentido === "desc" ? "asc" : "desc" }); document.querySelector(`[data-ordem="${k}"]`).focus(); });
+$("ant").addEventListener("click", () => mudar({ pagina: String(Number(estado.pagina) - 1) }));
+$("prox").addEventListener("click", () => mudar({ pagina: String(Number(estado.pagina) + 1) }));
+$("limpar").addEventListener("click", () => mudar({ ...PADRAO }));
+$("exportar").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([gerarCsv()], { type: "text/csv;charset=utf-8" })); a.download = "pedidos-filtrados.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+addEventListener("hashchange", () => { lerEndereco(); desenhar(); });
+lerEndereco(); desenhar();
+</script>
+</body>
+</html>

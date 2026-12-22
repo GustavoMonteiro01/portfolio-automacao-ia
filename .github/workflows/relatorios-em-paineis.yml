@@ -1,0 +1,17 @@
+name: relatorios-em-paineis
+on:
+  push:
+    paths: ["projetos/relatorios-em-paineis/**", ".github/workflows/relatorios-em-paineis.yml"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tela:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python projetos/relatorios-em-paineis/testes/teste_tela.py
