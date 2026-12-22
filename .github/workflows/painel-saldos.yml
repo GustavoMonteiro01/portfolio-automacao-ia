@@ -1,0 +1,41 @@
+name: painel-saldos
+on:
+  push:
+    paths: ["projetos/painel-saldos/**", ".github/workflows/painel-saldos.yml"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projetos/painel-saldos
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: saldos
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      PGHOST: localhost
+      PGDATABASE: saldos
+      PGUSER: postgres
+      PGPASSWORD: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: projetos/painel-saldos/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Contrato da API
+        run: python -m openapi_spec_validator api/openapi.yaml
+      - name: SQL e regras
+        run: python testes/teste_automatico.py
+      - name: API de referência
+        run: python testes/teste_api.py

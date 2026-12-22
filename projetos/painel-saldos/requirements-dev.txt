@@ -1,0 +1,4 @@
+-r requirements.txt
+jsonschema>=4.18,<5
+openapi-spec-validator>=0.7
+PyYAML>=6,<7

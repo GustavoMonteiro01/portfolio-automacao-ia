@@ -1,0 +1,16 @@
+# dados reais nunca entram no repositório (nomes e saldos de clientes)
+/dados/*
+!/dados/exemplo/
+*.xlsx
+*.xls
+*.pdf
+*.dump
+
+# segredos e ambiente
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,312 @@
+openapi: 3.0.3
+info:
+  title: Saldos dos programas · API do admin
+  version: 2.1.0
+  description: |
+    Leitura do saldo dos programas a partir do extrato (sem tabela de foto diária).
+    Regras internas em regras_endpoint.md; SQL em sql/03_consultas_painel.sql e sql/04_conferencia.sql.
+servers:
+  - url: /admin/api/relatorios/saldos-programas
+security:
+  - sessaoAdmin: []
+
+components:
+  securitySchemes:
+    sessaoAdmin:
+      type: apiKey
+      in: cookie
+      name: sessao_admin
+      description: Sessão do admin + permissão relatorio_saldos_programas.
+
+  parameters:
+    de: {name: de, in: query, schema: {type: string, format: date}, description: 'Início do período (exclusivo). Padrão ate − 7 dias.'}
+    ate: {name: ate, in: query, schema: {type: string, format: date}, description: 'Fim do período (inclusivo). Padrão hoje.'}
+    escopo: {name: escopo, in: query, schema: {type: string, enum: [ATIVO, FORA, TODOS], default: ATIVO}}
+    vertical: {name: vertical, in: query, schema: {type: string}}
+    busca: {name: busca, in: query, schema: {type: string}, description: 'Parte do nome ou da URL.'}
+    programaIdQuery: {name: programa_id, in: query, schema: {type: integer, format: int64}}
+    programaIdPath: {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    limite: {name: limite, in: query, schema: {type: integer, default: 50, maximum: 500}}
+    offset: {name: offset, in: query, schema: {type: integer, default: 0}}
+
+  responses:
+    Erro400: {description: 'Parâmetro inválido', content: {application/json: {schema: {$ref: '#/components/schemas/Erro'}}}}
+    Erro403: {description: 'Sem a permissão relatorio_saldos_programas'}
+
+  schemas:
+    Erro:
+      type: object
+      properties: {codigo: {type: string}, mensagem: {type: string}}
+    Tipo:
+      type: string
+      enum: [CREDITO, ESTORNO_RESGATE, RESGATE, ESTORNO_CREDITO, EXPIRACAO, AJUSTE, TRANSFERENCIA, NAO_MAPEADO]
+    Periodo:
+      type: object
+      properties: {de: {type: string, format: date}, ate: {type: string, format: date}}
+    Kpis:
+      type: object
+      properties:
+        saldo_final: {type: number}
+        saldo_inicial: {type: number}
+        variacao_pct: {type: number, nullable: true}
+        entradas: {type: number}
+        saidas: {type: number}
+        liquido: {type: number}
+        utilizacao_pct: {type: number, nullable: true}
+        lancamentos: {type: integer}
+        programas: {type: integer}
+        programas_com_movimento: {type: integer}
+        subiram: {type: integer}
+        cairam: {type: integer}
+        compensados: {type: integer}
+        sem_alteracao: {type: integer}
+        concentracao_top5_pct: {type: number, nullable: true}
+        ritmo_diario: {type: number}
+        cobertura_dias: {type: number, nullable: true}
+    EtapaCascata:
+      type: object
+      properties:
+        tipo: {$ref: '#/components/schemas/Tipo'}
+        sentido: {type: string, enum: [ENTRADA, SAIDA]}
+        valor: {type: number, description: 'Com sinal'}
+        lancamentos: {type: integer}
+        programas: {type: integer}
+    Alerta:
+      type: object
+      properties:
+        tipo: {type: string, enum: [DIVERGENCIA, NAO_MAPEADO, TRANSFERENCIA_INCOMPLETA, ESGOTA_EM_BREVE, SALDO_PARADO, FORA_ESCOPO_COM_SALDO, DESATIVADO_COM_SALDO, MAIOR_CONSUMO, MAIOR_CREDITO]}
+        prioridade: {type: string, enum: [ALTA, MEDIA, INFO]}
+        titulo: {type: string}
+        detalhe: {type: string}
+        acao: {type: string}
+        programa_ids: {type: array, items: {type: integer, format: int64}}
+    Resumo:
+      type: object
+      properties:
+        periodo: {$ref: '#/components/schemas/Periodo'}
+        periodo_anterior: {$ref: '#/components/schemas/Periodo'}
+        kpis: {$ref: '#/components/schemas/Kpis'}
+        kpis_anterior: {$ref: '#/components/schemas/Kpis'}
+        delta_pct: {type: object, additionalProperties: {type: number, nullable: true}, description: 'Mesmo nome de campo de kpis'}
+        cascata: {type: array, items: {$ref: '#/components/schemas/EtapaCascata'}}
+        fora_escopo: {type: object, properties: {programas: {type: integer}, saldo: {type: number}}}
+        alertas: {type: array, items: {$ref: '#/components/schemas/Alerta'}}
+    PontoSerie:
+      type: object
+      properties:
+        inicio: {type: string, format: date}
+        fim: {type: string, format: date}
+        saldo_fim: {type: number}
+        entradas: {type: number}
+        saidas: {type: number}
+        lancamentos: {type: integer}
+    Programa:
+      type: object
+      description: Uma linha da consulta 3.1.
+      properties:
+        programa_id: {type: integer, format: int64}
+        nome: {type: string}
+        vertical: {type: string}
+        url: {type: string}
+        ativo: {type: integer}
+        saldo_final: {type: number}
+        saldo_principal_final: {type: number}
+        saldo_areas_final: {type: number}
+        saldo_inicial: {type: number}
+        variacao: {type: number}
+        variacao_pct: {type: number, nullable: true}
+        entradas: {type: number}
+        saidas: {type: number}
+        creditos: {type: number}
+        estornos_resgate: {type: number}
+        resgates: {type: number}
+        estornos_credito: {type: number}
+        expiracoes: {type: number}
+        ajustes: {type: number}
+        nao_mapeados: {type: number}
+        lancamentos: {type: integer}
+        transferencias: {type: integer}
+        ultimo_movimento: {type: string, format: date, nullable: true}
+        ultimo_tipo: {$ref: '#/components/schemas/Tipo'}
+        dias_sem_movimento: {type: integer, nullable: true}
+        ritmo_diario: {type: number}
+        cobertura_dias: {type: number, nullable: true}
+        situacao: {type: string, enum: [SUBIU, CAIU, COMPENSADO, SEM_ALTERACAO]}
+        escopo: {type: string, enum: [ATIVO, FORA]}
+        mini: {type: array, items: {type: number}, description: '12 saldos semanais, do mais antigo ao mais recente'}
+    Area:
+      type: object
+      properties:
+        area_id: {type: integer, format: int64, nullable: true, description: 'null = conta principal'}
+        nome: {type: string}
+        saldo_inicial: {type: number}
+        entradas: {type: number}
+        saidas: {type: number}
+        transf_recebida: {type: number}
+        transf_enviada: {type: number}
+        saldo_final: {type: number}
+    Lancamento:
+      type: object
+      properties:
+        lancamento_id: {type: integer, format: int64}
+        data_hora: {type: string, format: date-time}
+        data_lancamento: {type: string, format: date, description: 'Só no extrato do programa'}
+        programa_id: {type: integer, format: int64}
+        programa_nome: {type: string}
+        tipo: {$ref: '#/components/schemas/Tipo'}
+        codigo_origem: {type: string}
+        conta: {type: string, enum: [PRINCIPAL, AREAS]}
+        area_id: {type: integer, format: int64, nullable: true, description: 'Só no extrato do programa'}
+        area_nome: {type: string, nullable: true}
+        valor: {type: number}
+        saldo_depois: {type: number, description: 'Só no extrato do programa'}
+        saldo_programa_depois: {type: number, description: 'Só em /movimentacoes'}
+        descricao: {type: string, nullable: true}
+        pedido_id: {type: integer, format: int64, nullable: true}
+        destino: {type: string, nullable: true}
+        origem: {type: string, nullable: true}
+        usuario: {type: string, nullable: true}
+
+paths:
+  /resumo:
+    get:
+      summary: Indicadores com comparativo, cascata, fora do escopo e alertas
+      parameters: [{$ref: '#/components/parameters/de'}, {$ref: '#/components/parameters/ate'}, {$ref: '#/components/parameters/escopo'}, {$ref: '#/components/parameters/vertical'}, {$ref: '#/components/parameters/busca'}]
+      responses:
+        '200': {description: 'OK', content: {application/json: {schema: {$ref: '#/components/schemas/Resumo'}}}}
+        '400': {$ref: '#/components/responses/Erro400'}
+        '403': {$ref: '#/components/responses/Erro403'}
+
+  /serie:
+    get:
+      summary: Saldo no fim de cada dia, semana ou mês, com entradas e saídas
+      parameters:
+        - {$ref: '#/components/parameters/de'}
+        - {$ref: '#/components/parameters/ate'}
+        - {$ref: '#/components/parameters/escopo'}
+        - {$ref: '#/components/parameters/vertical'}
+        - {$ref: '#/components/parameters/busca'}
+        - {$ref: '#/components/parameters/programaIdQuery'}
+        - {name: agrupar, in: query, schema: {type: string, enum: [dia, semana, mes]}}
+      responses:
+        '200': {description: 'OK', content: {application/json: {schema: {type: object, properties: {agrupar: {type: string}, pontos: {type: array, items: {$ref: '#/components/schemas/PontoSerie'}}}}}}}
+        '403': {$ref: '#/components/responses/Erro403'}
+        '400': {$ref: '#/components/responses/Erro400'}
+
+  /programas:
+    get:
+      summary: Tabela de programas (1 linha por programa)
+      parameters:
+        - {$ref: '#/components/parameters/de'}
+        - {$ref: '#/components/parameters/ate'}
+        - {$ref: '#/components/parameters/escopo'}
+        - {$ref: '#/components/parameters/vertical'}
+        - {$ref: '#/components/parameters/busca'}
+        - {name: situacao, in: query, schema: {type: string, enum: [SUBIU, CAIU, COMPENSADO, SEM_ALTERACAO]}}
+        - {name: ordenar, in: query, schema: {type: string, default: '-saldo_final'}, description: 'Campo do Programa; "-" na frente = decrescente'}
+        - {$ref: '#/components/parameters/limite'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200': {description: 'OK', content: {application/json: {schema: {type: object, properties: {total: {type: integer}, totais: {$ref: '#/components/schemas/Kpis'}, itens: {type: array, items: {$ref: '#/components/schemas/Programa'}}}}}}}
+        '403': {$ref: '#/components/responses/Erro403'}
+        '400': {$ref: '#/components/responses/Erro400'}
+
+  /programas/{id}:
+    get:
+      summary: Painel do programa (números, cascata, série de 52 semanas, áreas)
+      parameters: [{$ref: '#/components/parameters/programaIdPath'}, {$ref: '#/components/parameters/de'}, {$ref: '#/components/parameters/ate'}]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  programa: {$ref: '#/components/schemas/Programa'}
+                  cascata: {type: array, items: {$ref: '#/components/schemas/EtapaCascata'}}
+                  serie: {type: array, items: {$ref: '#/components/schemas/PontoSerie'}}
+                  areas: {type: array, items: {$ref: '#/components/schemas/Area'}}
+        '404': {description: 'Programa não encontrado'}
+        '403': {$ref: '#/components/responses/Erro403'}
+        '400': {$ref: '#/components/responses/Erro400'}
+
+  /programas/{id}/extrato:
+    get:
+      summary: Lançamentos do programa no período, com saldo depois de cada um
+      parameters: [{$ref: '#/components/parameters/programaIdPath'}, {$ref: '#/components/parameters/de'}, {$ref: '#/components/parameters/ate'}, {$ref: '#/components/parameters/limite'}, {$ref: '#/components/parameters/offset'}]
+      responses:
+        '200': {description: 'OK', content: {application/json: {schema: {type: object, properties: {total: {type: integer}, itens: {type: array, items: {$ref: '#/components/schemas/Lancamento'}}}}}}}
+        '403': {$ref: '#/components/responses/Erro403'}
+        '400': {$ref: '#/components/responses/Erro400'}
+
+  /movimentacoes:
+    get:
+      summary: Todos os lançamentos do período, de todos os programas
+      parameters:
+        - {$ref: '#/components/parameters/de'}
+        - {$ref: '#/components/parameters/ate'}
+        - {$ref: '#/components/parameters/escopo'}
+        - {$ref: '#/components/parameters/vertical'}
+        - {$ref: '#/components/parameters/busca'}
+        - {$ref: '#/components/parameters/programaIdQuery'}
+        - {name: tipo, in: query, schema: {$ref: '#/components/schemas/Tipo'}}
+        - {name: conta, in: query, schema: {type: string, enum: [PRINCIPAL, AREAS]}}
+        - {name: origem, in: query, schema: {type: string, enum: [ADMIN, API, IMPORTACAO, SISTEMA]}}
+        - {name: valor_min, in: query, schema: {type: number}, description: 'Valor absoluto mínimo'}
+        - {$ref: '#/components/parameters/limite'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200': {description: 'OK', content: {application/json: {schema: {type: object, properties: {total: {type: integer}, itens: {type: array, items: {$ref: '#/components/schemas/Lancamento'}}}}}}}
+        '403': {$ref: '#/components/responses/Erro403'}
+        '400': {$ref: '#/components/responses/Erro400'}
+
+  /fluxo:
+    get:
+      summary: Fase 2 · resgates por programa e destino (Sankey)
+      parameters: [{$ref: '#/components/parameters/de'}, {$ref: '#/components/parameters/ate'}, {$ref: '#/components/parameters/escopo'}]
+      responses:
+        '200': {description: 'OK', content: {application/json: {schema: {type: array, items: {type: object, properties: {origem: {type: string}, destino: {type: string}, valor: {type: number}, lancamentos: {type: integer}}}}}}}
+        '400': {$ref: '#/components/responses/Erro400'}
+        '403': {$ref: '#/components/responses/Erro403'}
+
+  /exportar:
+    get:
+      summary: Exporta a visão atual em CSV ou Excel
+      parameters:
+        - {name: visao, in: query, required: true, schema: {type: string, enum: [programas, movimentacoes, extrato]}}
+        - {name: formato, in: query, schema: {type: string, enum: [csv, xlsx], default: csv}}
+        - {$ref: '#/components/parameters/de'}
+        - {$ref: '#/components/parameters/ate'}
+        - {$ref: '#/components/parameters/escopo'}
+        - {$ref: '#/components/parameters/vertical'}
+        - {$ref: '#/components/parameters/busca'}
+        - {$ref: '#/components/parameters/programaIdQuery'}
+      responses:
+        '200':
+          description: Arquivo
+          content:
+            text/csv: {schema: {type: string, format: binary}}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {schema: {type: string, format: binary}}
+        '413': {description: 'Mais de 100 mil linhas; reduzir o período'}
+        '400': {$ref: '#/components/responses/Erro400'}
+        '403': {$ref: '#/components/responses/Erro403'}
+
+  /conferencia:
+    get:
+      summary: Conferência de consistência (TI) · consultas 4.1 a 4.5
+      description: Exige também a permissão relatorio_saldos_programas_ti.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  divergencias: {type: array, items: {type: object}}
+                  nao_mapeados: {type: array, items: {type: object}}
+                  transferencias_incompletas: {type: array, items: {type: object}}
+                  desativados_com_saldo: {type: array, items: {type: object}}
+                  areas: {type: array, items: {type: object}}
+        '403': {$ref: '#/components/responses/Erro403'}

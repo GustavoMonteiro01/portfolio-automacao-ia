@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saldos dos programas · Relatórios</title>
+<!--
+  Modelo de tela · Relatórios > Saldos dos programas (v2, sem foto diária)
+  - Gráficos: Apache ECharts 5 (licença Apache 2.0), em vendor/echarts.min.js.
+  - Tabelas: HTML próprio. Estilos com prefixo "sp-" para não colidir com o admin.
+  - Dados: API descrita em api/openapi.yaml. Base da API em window.SALDOS_API.
+  - Demonstração: aberto direto do arquivo, usa mock/demo-api.js, com dados fictícios.
+    Em produção, REMOVER a linha do demo-api.js.
+-->
+<script src="vendor/echarts.min.js"></script>
+<script src="mock/demo-api.js"></script>
+<style>
+:root{--sp-ink:#161B26;--sp-muted:#5B6474;--sp-line:#E3E6EB;--sp-soft:#F0F2F5;--sp-bg:#F5F6F8;--sp-blue:#1F5FD6;--sp-blue-d:#16469E;
+--sp-out:#8A93A3;--sp-out-d:#3E4757;--sp-amber:#B4540A;--sp-amber-bg:#FFF4E8;--sp-red:#9B1C1C;--sp-red-bg:#FDECEC;--sp-green:#1D6B3A;--sp-green-bg:#E9F6EE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sp-bg);color:var(--sp-ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.sp-num{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.sp-wrap{max-width:1320px;margin:0 auto;padding:24px 28px 56px;display:flex;flex-direction:column;gap:16px}
+.sp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.sp-crumb{font-size:13px;color:var(--sp-muted)}
+.sp-h1{margin:2px 0 0;font-size:26px}
+.sp-tabs{display:flex;gap:4px;border-bottom:1px solid var(--sp-line)}
+.sp-tab{border:0;background:none;padding:10px 14px;font:600 14px inherit;font-family:inherit;color:var(--sp-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sp-tab[aria-selected=true]{color:var(--sp-ink);border-color:var(--sp-ink)}
+.sp-card{background:#fff;border:1px solid var(--sp-line);border-radius:12px;padding:18px}
+.sp-eyebrow{font-size:11px;color:var(--sp-muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.sp-h2{margin:4px 0 12px;font-size:17px}
+.sp-filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.sp-campo{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--sp-muted);font-weight:500}
+.sp-in,.sp-sel{height:38px;border:1px solid #CDD2DA;border-radius:8px;padding:0 10px;font:14px inherit;font-family:inherit;background:#fff;color:var(--sp-ink)}
+.sp-btn{height:38px;padding:0 14px;border:1px solid #CDD2DA;border-radius:8px;background:#fff;font:500 13px inherit;font-family:inherit;cursor:pointer;color:var(--sp-ink)}
+.sp-btn[aria-pressed=true],.sp-btn.sp-prim{background:var(--sp-ink);border-color:var(--sp-ink);color:#fff}
+.sp-btn:focus-visible,.sp-tab:focus-visible,a:focus-visible{outline:2px solid var(--sp-blue);outline-offset:2px}
+.sp-aviso{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;background:var(--sp-amber-bg);border:1px solid #F3D2AE;border-radius:10px;padding:11px 14px;color:#7A3A06;cursor:pointer;width:100%;text-align:left;font:inherit}
+.sp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sp-kpi{background:#fff;border:1px solid var(--sp-line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.sp-kpi b{font-size:12px;color:var(--sp-muted);font-weight:500}
+.sp-kpi .sp-v{font-size:24px}
+.sp-kpi small{font-size:12px;color:var(--sp-muted)}
+.sp-delta-up{color:var(--sp-blue-d)}.sp-delta-dn{color:var(--sp-out-d)}
+.sp-row{display:flex;flex-wrap:wrap;gap:16px}
+.sp-grow{flex:999 1 600px;min-width:0}.sp-side{flex:1 1 300px;min-width:0}
+.sp-chart{width:100%;height:300px}
+.sp-tbl-box{overflow:auto;max-height:640px;border-top:1px solid var(--sp-line)}
+table.sp-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.sp-tbl th{position:sticky;top:0;background:#fff;z-index:1;text-align:left;font-weight:500;color:var(--sp-muted);font-size:12px;padding:9px 8px;border-bottom:1px solid var(--sp-line);white-space:nowrap}
+.sp-tbl th button{all:unset;cursor:pointer}
+.sp-tbl td{padding:9px 8px;border-bottom:1px solid var(--sp-soft);vertical-align:middle}
+.sp-tbl td.r,.sp-tbl th.r{text-align:right}
+.sp-tbl tfoot td{position:sticky;bottom:0;background:var(--sp-bg);font-weight:600}
+.sp-tbl tr.sp-hl td{background:#F4F8FF}
+.sp-tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.t-SUBIU{background:#E8F0FD;color:var(--sp-blue-d)}.t-CAIU{background:#EEF0F3;color:var(--sp-out-d)}.t-COMPENSADO{background:var(--sp-amber-bg);color:#7A3A06}.t-SEM_ALTERACAO{background:var(--sp-bg);color:var(--sp-muted)}
+.p-ALTA{background:var(--sp-red-bg);color:var(--sp-red)}.p-MEDIA{background:var(--sp-amber-bg);color:#7A3A06}.p-INFO{background:#E8F0FD;color:var(--sp-blue-d)}
+.sp-alerta{border:1px solid var(--sp-line);border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.sp-alerta strong{font-size:14px}.sp-alerta span{font-size:13px;color:var(--sp-muted)}
+.sp-link{all:unset;color:var(--sp-blue);font-weight:600;font-size:13px;cursor:pointer}
+.sp-link:hover{text-decoration:underline}
+.sp-bar{height:4px;background:var(--sp-soft);border-radius:2px;margin-top:4px}.sp-bar i{display:block;height:4px;background:var(--sp-ink);border-radius:2px;margin-left:auto}
+.sp-io{display:flex;width:110px;height:10px;background:var(--sp-soft);border-radius:3px;overflow:hidden}.sp-io i{display:block}
+.sp-vazio{padding:28px;text-align:center;color:var(--sp-muted)}
+.sp-nota{font-size:12px;color:var(--sp-muted)}
+.sp-drawer-bg{position:fixed;inset:0;background:rgba(22,27,38,.35);z-index:20;display:none}
+.sp-drawer{position:fixed;top:0;right:0;bottom:0;width:min(780px,100%);background:#fff;z-index:21;overflow:auto;padding:22px 26px 40px;box-shadow:-8px 0 32px rgba(22,27,38,.18);display:none;flex-direction:column;gap:16px}
+.sp-open .sp-drawer-bg{display:block}.sp-open .sp-drawer{display:flex}
+.sp-mini3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sp-mini3>div{background:var(--sp-bg);border-radius:10px;padding:11px}
+.sp-demo{font-size:12px;background:#FFFBEA;border:1px solid #F1E2A8;color:#6B5310;border-radius:8px;padding:8px 12px}
+.sp-pag{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:10px;font-size:13px;color:var(--sp-muted)}
+@media (max-width:720px){.sp-wrap{padding:16px}.sp-hide-m{display:none}.sp-mini3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sp-wrap" id="sp-app">
+  <header class="sp-head">
+    <div><div class="sp-crumb">Relatórios › Saldos dos programas</div><h1 class="sp-h1">Saldos dos programas</h1></div>
+    <button class="sp-btn sp-prim" id="sp-exportar">Exportar CSV</button>
+  </header>
+  <div id="sp-demo" class="sp-demo" hidden>Demonstração com dados fictícios. Período até 23/11/2026, com 7, 30 ou 90 dias. Filtros de vertical e busca filtram só as tabelas.</div>
+
+  <section class="sp-card" aria-label="Filtros">
+    <div class="sp-filtros">
+      <div class="sp-campo">Período<div style="display:flex;gap:4px" id="sp-atalhos"></div></div>
+      <label class="sp-campo">De<input type="date" class="sp-in" id="sp-de"></label>
+      <label class="sp-campo">Até<input type="date" class="sp-in" id="sp-ate"></label>
+      <label class="sp-campo">Escopo<select class="sp-sel" id="sp-escopo"><option value="ATIVO">Ativos (movimento em 180 dias)</option><option value="FORA">Fora do escopo</option><option value="TODOS">Todos</option></select></label>
+      <label class="sp-campo">Vertical<select class="sp-sel" id="sp-vertical"><option value="">Todas</option></select></label>
+      <label class="sp-campo" style="flex:1 1 200px">Buscar programa<input class="sp-in" id="sp-busca" placeholder="Nome ou URL"></label>
+    </div>
+  </section>
+
+  <button class="sp-aviso" id="sp-aviso" hidden></button>
+
+  <nav class="sp-tabs" role="tablist">
+    <button class="sp-tab" role="tab" data-aba="geral" aria-selected="true">Visão geral</button>
+    <button class="sp-tab" role="tab" data-aba="programas" aria-selected="false">Programas</button>
+    <button class="sp-tab" role="tab" data-aba="movimentacoes" aria-selected="false">Movimentações</button>
+  </nav>
+
+  <!-- ============ VISÃO GERAL ============ -->
+  <div id="aba-geral" style="display:flex;flex-direction:column;gap:16px">
+    <section class="sp-kpis" id="sp-kpis" aria-label="Indicadores"></section>
+    <div class="sp-row">
+      <section class="sp-card sp-grow">
+        <div class="sp-eyebrow">De onde veio e para onde foi</div>
+        <h2 class="sp-h2" id="sp-cascata-tit"></h2>
+        <div id="sp-cascata" class="sp-chart"></div>
+        <div class="sp-nota">Clique numa etapa para ver os lançamentos dela em Movimentações.</div>
+        <div style="overflow-x:auto"><table class="sp-tbl" style="margin-top:10px"><thead><tr><th>Tipo</th><th class="r">Valor</th><th class="r">Lançamentos</th><th class="r">Programas</th><th class="r">% do movimento</th></tr></thead><tbody id="sp-composicao"></tbody></table></div>
+      </section>
+      <aside class="sp-card sp-side"><div class="sp-eyebrow">Pontos de atenção</div><div id="sp-alertas" style="margin-top:10px"></div></aside>
+    </div>
+    <section class="sp-card">
+      <div class="sp-eyebrow">Como o saldo evoluiu</div>
+      <h2 class="sp-h2" id="sp-serie-tit"></h2>
+      <div id="sp-serie" class="sp-chart" style="height:340px"></div>
+      <details style="margin-top:8px"><summary class="sp-link">Ver a tabela do gráfico</summary>
+        <div class="sp-tbl-box" style="max-height:320px"><table class="sp-tbl"><thead><tr><th>Período</th><th class="r">Saldo no fim</th><th class="r">Entradas</th><th class="r">Saídas</th><th class="r">Líquido</th><th class="r">Lançamentos</th></tr></thead><tbody id="sp-serie-tab"></tbody></table></div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ============ PROGRAMAS ============ -->
+  <div id="aba-programas" style="display:none;flex-direction:column;gap:16px">
+    <section class="sp-card">
+      <div class="sp-eyebrow">Quem mais movimentou · entradas × saídas</div>
+      <h2 class="sp-h2" id="sp-div-tit"></h2>
+      <div id="sp-divergentes" class="sp-chart" style="height:360px"></div>
+    </section>
+    <section class="sp-card">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="sp-situacoes"></div>
+        <span class="sp-nota" id="sp-lista-cont"></span>
+      </div>
+      <div class="sp-tbl-box"><table class="sp-tbl" style="min-width:1180px">
+        <thead><tr><th style="width:30px"></th>
+          <th><button data-ord="nome">Programa</button></th><th class="r"><button data-ord="saldo_final">Saldo</button></th>
+          <th class="r"><button data-ord="entradas">Entradas</button></th><th class="r"><button data-ord="saidas">Saídas</button></th>
+          <th>Entrada × saída</th><th>12 semanas</th><th class="r"><button data-ord="cobertura_dias">Cobertura</button></th>
+          <th><button data-ord="ultimo_movimento">Último movimento</button></th><th>Situação</th></tr></thead>
+        <tbody id="sp-lista-body"></tbody><tfoot id="sp-lista-foot"></tfoot></table></div>
+    </section>
+  </div>
+
+  <!-- ============ MOVIMENTAÇÕES ============ -->
+  <div id="aba-movimentacoes" style="display:none;flex-direction:column;gap:16px">
+    <section class="sp-card">
+      <div class="sp-filtros" style="margin-bottom:12px">
+        <label class="sp-campo">Tipo<select class="sp-sel" id="mv-tipo"><option value="">Todos</option></select></label>
+        <label class="sp-campo">Conta<select class="sp-sel" id="mv-conta"><option value="">Todas</option><option value="PRINCIPAL">Conta principal</option><option value="AREAS">Áreas</option></select></label>
+        <label class="sp-campo">Origem<select class="sp-sel" id="mv-origem"><option value="">Todas</option><option>ADMIN</option><option>API</option><option>IMPORTACAO</option><option>SISTEMA</option></select></label>
+        <label class="sp-campo">Valor mínimo<input class="sp-in" id="mv-valor" inputmode="numeric" placeholder="0" style="width:120px"></label>
+        <button class="sp-btn" id="mv-limpar">Limpar filtros</button>
+      </div>
+      <div class="sp-nota" id="mv-cont"></div>
+      <div class="sp-tbl-box"><table class="sp-tbl" style="min-width:1100px">
+        <thead><tr><th>Data e hora</th><th>Programa</th><th>Tipo</th><th>Conta / área</th><th class="r">Valor</th><th class="r">Saldo do programa depois</th><th>Descrição</th><th>Pedido</th><th>Origem</th></tr></thead>
+        <tbody id="mv-body"></tbody></table></div>
+      <div class="sp-pag"><button class="sp-btn" id="mv-ant">Anterior</button><span id="mv-pag"></span><button class="sp-btn" id="mv-prox">Próxima</button></div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PAINEL DO PROGRAMA ============ -->
+<div class="sp-drawer-bg" id="sp-drawer-bg"></div>
+<aside class="sp-drawer" id="sp-drawer" role="dialog" aria-modal="true" aria-labelledby="dr-nome">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div><div class="sp-crumb" id="dr-sub"></div><h2 class="sp-h1" id="dr-nome" style="font-size:22px"></h2></div>
+    <button class="sp-btn" id="dr-fechar" aria-label="Fechar painel">✕</button>
+  </div>
+  <div class="sp-mini3" id="dr-cards"></div>
+  <section><h3 class="sp-h2" id="dr-cas-tit" style="font-size:15px"></h3><div id="dr-cascata" class="sp-chart" style="height:220px"></div></section>
+  <section><h3 class="sp-h2" style="font-size:15px">Saldo nas últimas 52 semanas</h3><div id="dr-serie" class="sp-chart" style="height:200px"></div></section>
+  <section><h3 class="sp-h2" style="font-size:15px">Conta principal e áreas</h3>
+    <div style="overflow-x:auto"><table class="sp-tbl"><thead><tr><th>Conta</th><th class="r">Saldo inicial</th><th class="r">Entradas</th><th class="r">Saídas</th><th class="r">Transf. recebida</th><th class="r">Transf. enviada</th><th class="r">Saldo final</th></tr></thead><tbody id="dr-areas"></tbody></table></div></section>
+  <section><h3 class="sp-h2" style="font-size:15px">Linha do tempo de eventos</h3><div id="dr-timeline" class="sp-chart" style="height:220px"></div></section>
+  <section><h3 class="sp-h2" style="font-size:15px">Extrato do período</h3>
+    <div class="sp-tbl-box" style="max-height:420px"><table class="sp-tbl"><thead><tr><th>Data e hora</th><th>Tipo</th><th>Conta / área</th><th class="r">Valor</th><th class="r">Saldo depois</th><th>Descrição</th><th>Pedido</th></tr></thead><tbody id="dr-extrato"></tbody></table></div>
+    <div class="sp-nota" id="dr-ext-cont"></div></section>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+  // ------------------------------------------------------------------ dados
+  var API = window.SALDOS_API || "/admin/api/relatorios/saldos-programas";
+  var DEMO = window.DEMO_API || null;
+  var FILTRO_LOCAL = ["vertical", "busca", "situacao", "tipo", "conta", "origem", "valor_min", "limite", "offset", "ordenar"];
+
+  function api(caminho, params) {
+    params = params || {};
+    if (DEMO) {
+      var base = {};
+      Object.keys(params).forEach(function (k) { if (FILTRO_LOCAL.indexOf(k) < 0 && params[k] !== "" && params[k] != null) base[k] = params[k]; });
+      var chave = caminho + "?" + Object.keys(base).sort().map(function (k) { return k + "=" + base[k]; }).join("&");
+      var r = DEMO.respostas[chave];
+      return r ? Promise.resolve(JSON.parse(JSON.stringify(r))) : Promise.reject(new Error("Sem dados de demonstração para este período"));
+    }
+    var qs = Object.keys(params).filter(function (k) { return params[k] !== "" && params[k] != null; })
+      .map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(API + caminho + (qs ? "?" + qs : ""), { credentials: "same-origin" }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 403 ? "Sem permissão para este relatório" : "Erro " + r.status);
+      return r.json();
+    });
+  }
+
+  // ------------------------------------------------------------------ formatação
+  var nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+  function n(v) { return v == null ? "—" : nf.format(Math.round(v)).replace("-", "−"); }
+  function s(v) { return v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf.format(Math.abs(Math.round(v))); }
+  function pct(v, sinal) { if (v == null) return "—"; if (v !== 0 && Math.abs(v) < 0.001) return (sinal ? (v > 0 ? "+" : "−") : "") + "< 0,1%"; var t = (Math.abs(v * 100)).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; return sinal ? (v > 0 ? "+" : v < 0 ? "−" : "") + t : t; }
+  function d(iso) { if (!iso) return "—"; var p = iso.slice(0, 10).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function dm(iso) { var p = iso.slice(0, 10).split("-"); return p[2] + "/" + p[1]; }
+  function dh(iso) { return d(iso) + " " + iso.slice(11, 16); }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function dias(v) { return v == null ? "—" : v < 1 ? "< 1 dia" : n(v) + (Math.round(v) === 1 ? " dia" : " dias"); }
+  var NOME_TIPO = { CREDITO: "Créditos", ESTORNO_RESGATE: "Estornos de resgate", RESGATE: "Resgates", ESTORNO_CREDITO: "Estornos de crédito",
+    EXPIRACAO: "Expirações", AJUSTE: "Ajustes", NAO_MAPEADO: "Não mapeado", TRANSFERENCIA: "Transferências" };
+  var TIPO_UM = { CREDITO: "Crédito", ESTORNO_RESGATE: "Estorno de resgate", RESGATE: "Resgate", ESTORNO_CREDITO: "Estorno de crédito",
+    EXPIRACAO: "Expiração", AJUSTE: "Ajuste", NAO_MAPEADO: "Não mapeado", TRANSFERENCIA: "Transferência" };
+  var SIT = { SUBIU: "Subiu", CAIU: "Caiu", COMPENSADO: "Compensado", SEM_ALTERACAO: "Sem alteração" };
+  var COR = { ink: "#161B26", blue: "#1F5FD6", out: "#8A93A3", amber: "#E08A2C", muted: "#5B6474", line: "#E3E6EB" };
+  // ordem fixa da cascata (regras_endpoint.md §3)
+  var ETAPAS = [["CREDITO", "ENTRADA"], ["ESTORNO_RESGATE", "ENTRADA"], ["AJUSTE", "ENTRADA"], ["NAO_MAPEADO", "ENTRADA"],
+    ["RESGATE", "SAIDA"], ["ESTORNO_CREDITO", "SAIDA"], ["EXPIRACAO", "SAIDA"], ["AJUSTE", "SAIDA"], ["NAO_MAPEADO", "SAIDA"]];
+  function rotuloEtapa(t, sentido) { return t === "AJUSTE" || t === "NAO_MAPEADO" ? NOME_TIPO[t] + (sentido === "ENTRADA" ? " (+)" : " (−)") : NOME_TIPO[t]; }
+
+  // ------------------------------------------------------------------ estado
+  var $ = function (id) { return document.getElementById(id); };
+  // hoje em Brasília (toISOString usaria UTC e viraria o dia às 21h)
+  var hoje = DEMO ? DEMO.hoje : window.SALDOS_HOJE || new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  function menosDias(iso, k) { var x = new Date(iso + "T12:00:00"); x.setDate(x.getDate() - k); return x.toISOString().slice(0, 10); }
+  var st = { de: menosDias(hoje, 7), ate: hoje, atalho: 7, escopo: "ATIVO", vertical: "", busca: "", aba: "geral",
+    situacao: "", ordenar: "-saldo_final", aberto: -1, mv: { tipo: "", conta: "", origem: "", valor_min: "", pagina: 0 } };
+  var cache = { programas: [], mov: [] };
+  var graficos = {};
+  function grafico(id) {
+    if (!graficos[id]) { graficos[id] = echarts.init($(id), null, { renderer: "svg" }); }
+    return graficos[id];
+  }
+  window.addEventListener("resize", function () { Object.keys(graficos).forEach(function (k) { graficos[k].resize(); }); });
+  function base() { return { de: st.de, ate: st.ate, escopo: st.escopo, vertical: st.vertical, busca: st.busca }; }
+  function estado(el, txt, erro) { el.innerHTML = '<div class="sp-vazio">' + esc(txt) + (erro ? ' <button class="sp-link" onclick="location.reload()">Tentar de novo</button>' : "") + "</div>"; }
+
+  // ------------------------------------------------------------------ filtros
+  if (DEMO) $("sp-demo").hidden = false;
+  [7, 30, 90].forEach(function (k) {
+    var b = document.createElement("button"); b.className = "sp-btn"; b.textContent = k + " dias"; b.dataset.k = k;
+    b.onclick = function () { st.atalho = k; st.de = menosDias(st.ate, k); carregar(); }; $("sp-atalhos").appendChild(b);
+  });
+  $("sp-de").onchange = function () { st.de = this.value; st.atalho = 0; carregar(); };
+  $("sp-ate").onchange = function () { st.ate = this.value; st.atalho = 0; carregar(); };
+  $("sp-escopo").onchange = function () { st.escopo = this.value; carregar(); };
+  $("sp-vertical").onchange = function () { st.vertical = this.value; carregar(); };
+  var tBusca; $("sp-busca").oninput = function () { var v = this.value; clearTimeout(tBusca); tBusca = setTimeout(function () { st.busca = v.trim(); carregar(); }, 300); };
+  document.querySelectorAll(".sp-tab").forEach(function (t) { t.onclick = function () { mudarAba(t.dataset.aba); }; });
+  function mudarAba(a) {
+    st.aba = a;
+    document.querySelectorAll(".sp-tab").forEach(function (t) { t.setAttribute("aria-selected", t.dataset.aba === a); });
+    ["geral", "programas", "movimentacoes"].forEach(function (x) { $("aba-" + x).style.display = x === a ? "flex" : "none"; });
+    Object.keys(graficos).forEach(function (k) { graficos[k].resize(); });
+  }
+  function sincronizarFiltros() {
+    $("sp-de").value = st.de; $("sp-ate").value = st.ate; $("sp-de").max = st.ate; $("sp-ate").max = hoje; $("sp-escopo").value = st.escopo;
+    document.querySelectorAll("#sp-atalhos button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.k === st.atalho)); });
+  }
+
+  // ------------------------------------------------------------------ carga
+  function carregar() {
+    sincronizarFiltros();
+    st.mv.pagina = 0;   // filtro novo volta para a primeira página
+    var p = base();
+    return Promise.all([
+      api("/resumo", p).then(desenharResumo),
+      api("/serie", p).then(desenharSerie),
+      api("/programas", Object.assign({}, p, { limite: 500 })).then(function (r) { cache.programas = r.itens; preencherVerticais(r.itens); desenharProgramas(); }),
+      carregarMov()
+    ]).catch(function (e) {
+      ["sp-kpis", "sp-alertas"].forEach(function (id) { estado($(id), e.message, true); });
+    });
+  }
+
+  function filtraLocal(lista) {
+    if (!DEMO) return lista;
+    return lista.filter(function (h) {
+      var nome = (h.nome || h.programa_nome || "") + " " + (h.url || "");
+      return (!st.vertical || h.vertical === st.vertical || h.vertical === undefined) && (!st.busca || nome.toLowerCase().indexOf(st.busca.toLowerCase()) >= 0);
+    });
+  }
+  function preencherVerticais(itens) {
+    var sel = $("sp-vertical"); if (sel.options.length > 1) return;
+    Array.from(new Set(itens.map(function (h) { return h.vertical; }))).sort().forEach(function (v) { var o = document.createElement("option"); o.textContent = v; sel.appendChild(o); });
+  }
+
+  // ------------------------------------------------------------------ visão geral
+  function desenharResumo(r) {
+    var k = r.kpis, a = r.kpis_anterior, dp = r.delta_pct, ant = "vs " + dm(r.periodo_anterior.de) + "–" + dm(r.periodo_anterior.ate);
+    function delta(c) { var v = dp[c]; if (v == null) return ""; return '<span class="' + (v >= 0 ? "sp-delta-up" : "sp-delta-dn") + '">' + pct(v, true) + "</span> " + ant; }
+    var cards = [
+      ["Saldo no fim do período", n(k.saldo_final), COR.ink, pct(k.variacao_pct, true) + " no período · " + delta("saldo_final"), "Conta principal + áreas em " + d(r.periodo.ate)],
+      ["Entradas", s(k.entradas), COR.blue, delta("entradas") + " (" + s(a.entradas) + ")", "Créditos, estornos de resgate e ajustes positivos"],
+      ["Saídas", s(-k.saidas), "#3E4757", delta("saidas") + " (" + s(-a.saidas) + ")", "Resgates, estornos de crédito, expirações e ajustes negativos"],
+      ["Líquido", s(k.liquido), COR.ink, "Utilização " + pct(k.utilizacao_pct) + " das entradas", "Entradas − saídas = variação do saldo"],
+      ["Programas", n(k.programas), COR.ink, k.subiram + " subiram · " + k.cairam + " caíram · " + (k.sem_alteracao + k.compensados) + " estáveis", "Com movimento no período: " + k.programas_com_movimento],
+      ["Cobertura do saldo", dias(k.cobertura_dias), COR.ink, "Ritmo " + n(k.ritmo_diario) + "/dia · 5 maiores = " + pct(k.concentracao_top5_pct) + " do saldo", "Saldo ÷ média diária de saídas em 90 dias"]
+    ];
+    $("sp-kpis").innerHTML = cards.map(function (c) {
+      return '<div class="sp-kpi" title="' + esc(c[4]) + '"><b>' + c[0] + '</b><span class="sp-num sp-v" style="color:' + c[2] + '">' + c[1] + "</span><small>" + c[3] + "</small></div>";
+    }).join("");
+
+    var f = r.fora_escopo;
+    var av = $("sp-aviso");
+    if (st.escopo === "ATIVO" && f.programas > 0) {
+      av.hidden = false;
+      av.innerHTML = "<span><strong>" + f.programas + " programas fora do escopo</strong> · <span class=\"sp-num\">" + n(f.saldo) + "</span> de saldo sem movimento há mais de 180 dias</span><strong>Ver lista →</strong>";
+      av.onclick = function () { st.escopo = "FORA"; carregar().then(function () { mudarAba("programas"); }); };
+    } else av.hidden = true;
+
+    // cascata
+    var mapa = {}; r.cascata.forEach(function (c) { mapa[c.tipo + "|" + c.sentido] = c; });
+    var etapas = ETAPAS.map(function (e) { return { tipo: e[0], sentido: e[1], c: mapa[e[0] + "|" + e[1]] || { valor: 0, lancamentos: 0, programas: 0 } }; })
+      .filter(function (e) { return e.c.valor !== 0 || ["CREDITO", "RESGATE"].indexOf(e.tipo) >= 0; });
+    var nomes = ["Saldo " + dm(r.periodo.de)].concat(etapas.map(function (e) { return rotuloEtapa(e.tipo, e.sentido); }), ["Saldo " + dm(r.periodo.ate)]);
+    var acum = k.saldo_inicial, baseS = [0], valS = [k.saldo_inicial], cores = [COR.ink];
+    etapas.forEach(function (e) { var v = e.c.valor; baseS.push(v >= 0 ? acum : acum + v); valS.push(Math.abs(v)); cores.push(v >= 0 ? COR.blue : COR.out); acum += v; });
+    baseS.push(0); valS.push(k.saldo_final); cores.push(COR.ink);
+    if (Math.round(acum) !== Math.round(k.saldo_final)) console.error("Cascata não fecha", acum, k.saldo_final);
+    var min = Math.min.apply(null, baseS.slice(1, -1).concat([k.saldo_inicial, k.saldo_final]));
+    var piso = Math.max(0, Math.floor(min * 0.9 / 100000) * 100000);
+    $("sp-cascata-tit").textContent = k.liquido >= 0 ? "Entradas superaram saídas em " + n(k.liquido) + " no período" : "Saídas superaram entradas em " + n(-k.liquido) + " no período";
+    grafico("sp-cascata").setOption({
+      animation: false, grid: { left: 70, right: 16, top: 24, bottom: 56 },
+      tooltip: { trigger: "item", formatter: function (p) {
+        if (p.seriesIndex === 0) return "";
+        var i = p.dataIndex; if (i === 0 || i === nomes.length - 1) return "<b>" + nomes[i] + "</b><br>" + n(valS[i]);
+        var e = etapas[i - 1]; return "<b>" + nomes[i] + "</b><br>Valor: " + s(e.c.valor) + "<br>Lançamentos: " + n(e.c.lancamentos) + "<br>Programas: " + n(e.c.programas);
+      } },
+      xAxis: { type: "category", data: nomes, axisLabel: { interval: 0, rotate: nomes.length > 7 ? 25 : 0, fontSize: 11, color: COR.muted } },
+      yAxis: { type: "value", min: piso, axisLabel: { formatter: function (v) { return (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " mi"; }, color: COR.muted }, splitLine: { lineStyle: { color: COR.line } } },
+      series: [{ type: "bar", stack: "c", silent: true, itemStyle: { color: "transparent" }, data: baseS.map(function (b, i) { return i === 0 || i === baseS.length - 1 ? piso : b; }) },
+        { type: "bar", stack: "c", barMaxWidth: 54, data: valS.map(function (v, i) { return { value: (i === 0 || i === valS.length - 1) ? v - piso : Math.max(v, (k.saldo_final - piso) * 0.004), itemStyle: { color: cores[i] } }; }),
+          label: { show: true, position: "top", fontSize: 11, color: COR.ink, formatter: function (p) { var i = p.dataIndex; return i === 0 || i === nomes.length - 1 ? n(valS[i]) : s(etapas[i - 1].c.valor); } } }]
+    }, true);
+    grafico("sp-cascata").off("click");
+    grafico("sp-cascata").on("click", function (p) { var i = p.dataIndex; if (i > 0 && i < nomes.length - 1) { st.mv.tipo = etapas[i - 1].tipo; $("mv-tipo").value = st.mv.tipo; st.mv.pagina = 0; carregarMov().then(function () { mudarAba("movimentacoes"); }); } });
+    var mov = k.entradas + k.saidas;
+    $("sp-composicao").innerHTML = etapas.map(function (e) {
+      return "<tr><td>" + rotuloEtapa(e.tipo, e.sentido) + '</td><td class="r sp-num">' + s(e.c.valor) + '</td><td class="r sp-num">' + n(e.c.lancamentos) + '</td><td class="r sp-num">' + n(e.c.programas) + '</td><td class="r sp-num">' + pct(mov ? Math.abs(e.c.valor) / mov : null) + "</td></tr>";
+    }).join("") + (mapa["TRANSFERENCIA|ENTRADA"] ? '<tr><td colspan="5" class="sp-nota">Transferências entre conta principal e áreas no período: ' + n(mapa["TRANSFERENCIA|ENTRADA"].lancamentos + (mapa["TRANSFERENCIA|SAIDA"] || { lancamentos: 0 }).lancamentos) + " lançamentos (não mudam o saldo total)</td></tr>" : "");
+
+    // alertas
+    var todos = r.alertas, mostrar = 4;
+    function pintar(lim) {
+      $("sp-alertas").innerHTML = (todos.length ? "" : '<div class="sp-vazio">Nenhum ponto de atenção no período</div>') + todos.slice(0, lim).map(function (al, i) {
+        return '<div class="sp-alerta"><span class="sp-tag p-' + al.prioridade + '" style="align-self:flex-start">' + ({ ALTA: "Alta", MEDIA: "Média", INFO: "Info" })[al.prioridade] + "</span><strong>" + esc(al.titulo) + "</strong>" +
+          (al.detalhe ? "<span>" + esc(al.detalhe) + "</span>" : "") + "<span>" + esc(al.acao) + "</span>" +
+          (al.programa_ids.length ? '<button class="sp-link" data-al="' + i + '">' + (al.programa_ids.length === 1 ? "Abrir programa →" : "Ver programas →") + "</button>" : "") + "</div>";
+      }).join("") + (todos.length > lim ? '<button class="sp-link" id="sp-al-todos">Ver todos (' + todos.length + ")</button>" : "");
+      $("sp-alertas").querySelectorAll("[data-al]").forEach(function (b) {
+        b.onclick = function () {
+          var al = todos[+b.dataset.al];
+          if (al.programa_ids.length === 1) return abrirPrograma(al.programa_ids[0]);
+          if (al.tipo === "FORA_ESCOPO_COM_SALDO") { st.escopo = "FORA"; return carregar().then(function () { mudarAba("programas"); }); }
+          st.filtroIds = al.programa_ids; desenharProgramas(); mudarAba("programas");
+        };
+      });
+      var t = $("sp-al-todos"); if (t) t.onclick = function () { pintar(99); };
+    }
+    pintar(mostrar);
+  }
+
+  function desenharSerie(r) {
+    var pts = r.pontos;
+    if (!pts.length) { estado($("sp-serie"), "Nenhum lançamento entre " + d(st.de) + " e " + d(st.ate)); return; }
+    var rot = pts.map(function (p) { return p.inicio === p.fim ? dm(p.fim) : dm(p.inicio) + "–" + dm(p.fim); });
+    var ini = pts[0].saldo_fim - pts[0].entradas + pts[0].saidas, fim = pts[pts.length - 1].saldo_fim;
+    $("sp-serie-tit").textContent = "Saldo " + (fim >= ini ? "subiu " : "caiu ") + n(Math.abs(fim - ini)) + " no período, por " + ({ dia: "dia", semana: "semana", mes: "mês" })[r.agrupar];
+    grafico("sp-serie").setOption({
+      animation: false, legend: { top: 0, left: 0, data: ["Entradas", "Saídas", "Saldo no fim"] },
+      grid: { left: 70, right: 70, top: 36, bottom: 64 },
+      tooltip: { trigger: "axis", axisPointer: { type: "line" }, formatter: function (ps) {
+        var i = ps[0].dataIndex, p = pts[i];
+        return "<b>" + d(p.inicio) + (p.inicio !== p.fim ? " a " + d(p.fim) : "") + "</b><br>Saldo no fim: " + n(p.saldo_fim) + "<br>Entradas: " + s(p.entradas) + "<br>Saídas: " + s(-p.saidas) + "<br>Líquido: " + s(p.entradas - p.saidas) + "<br>Lançamentos: " + n(p.lancamentos);
+      } },
+      xAxis: { type: "category", data: rot, axisLabel: { color: COR.muted, fontSize: 11 } },
+      yAxis: [{ type: "value", axisLabel: { formatter: function (v) { return (v / 1000).toLocaleString("pt-BR").replace("-", "−") + " mil"; }, color: COR.muted }, splitLine: { lineStyle: { color: COR.line } } },
+        { type: "value", scale: true, axisLabel: { formatter: function (v) { return (v / 1e6).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " mi"; }, color: COR.muted }, splitLine: { show: false } }],
+      dataZoom: [{ type: "slider", height: 18, bottom: 8 }, { type: "inside" }],
+      series: [{ name: "Entradas", type: "bar", stack: "m", itemStyle: { color: COR.blue }, data: pts.map(function (p) { return p.entradas; }) },
+        { name: "Saídas", type: "bar", stack: "m", itemStyle: { color: COR.out }, data: pts.map(function (p) { return -p.saidas; }) },
+        { name: "Saldo no fim", type: "line", yAxisIndex: 1, symbolSize: 5, lineStyle: { color: COR.ink, width: 2 }, itemStyle: { color: COR.ink }, data: pts.map(function (p) { return p.saldo_fim; }) }]
+    }, true);
+    $("sp-serie-tab").innerHTML = pts.slice().reverse().map(function (p, i) {
+      return "<tr><td>" + rot[pts.length - 1 - i] + '</td><td class="r sp-num">' + n(p.saldo_fim) + '</td><td class="r sp-num">' + s(p.entradas) + '</td><td class="r sp-num">' + s(-p.saidas) + '</td><td class="r sp-num">' + s(p.entradas - p.saidas) + '</td><td class="r sp-num">' + n(p.lancamentos) + "</td></tr>";
+    }).join("");
+  }
+
+  // ------------------------------------------------------------------ programas
+  function sparkline(v) {
+    if (!v || !v.length) return "";
+    var mx = Math.max.apply(null, v), mn = Math.min.apply(null, v), r = (mx - mn) || 1;
+    var pts = v.map(function (x, i) { return (4 + i * 9) + "," + (24 - (x - mn) / r * 20).toFixed(1); });
+    return '<svg width="108" height="28" viewBox="0 0 108 28" role="img" aria-label="Evolução de ' + n(v[0]) + " para " + n(v[v.length - 1]) + '"><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + COR.blue + '" stroke-width="1.5"/><circle cx="' + pts[pts.length - 1].split(",")[0] + '" cy="' + pts[pts.length - 1].split(",")[1] + '" r="2.5" fill="' + COR.blue + '"/></svg>';
+  }
+  function desenharProgramas() {
+    var lista = filtraLocal(cache.programas);
+    if (st.filtroIds) lista = lista.filter(function (h) { return st.filtroIds.indexOf(h.programa_id) >= 0; });
+    var cont = { "": lista.length }; lista.forEach(function (h) { cont[h.situacao] = (cont[h.situacao] || 0) + 1; });
+    $("sp-situacoes").innerHTML = [["", "Todos"], ["SUBIU", "Subiu"], ["CAIU", "Caiu"], ["COMPENSADO", "Compensado"], ["SEM_ALTERACAO", "Sem alteração"]].map(function (x) {
+      return '<button class="sp-btn" aria-pressed="' + (st.situacao === x[0]) + '" data-sit="' + x[0] + '">' + x[1] + " (" + (cont[x[0]] || 0) + ")</button>";
+    }).join("") + (st.filtroIds ? '<button class="sp-btn" id="sp-limpa-ids">Limpar filtro do alerta</button>' : "");
+    $("sp-situacoes").querySelectorAll("[data-sit]").forEach(function (b) { b.onclick = function () { st.situacao = b.dataset.sit; desenharProgramas(); }; });
+    if ($("sp-limpa-ids")) $("sp-limpa-ids").onclick = function () { st.filtroIds = null; desenharProgramas(); };
+    if (st.situacao) lista = lista.filter(function (h) { return h.situacao === st.situacao; });
+    var campo = st.ordenar.replace("-", ""), desc = st.ordenar[0] === "-";
+    lista = lista.slice().sort(function (a, b) {
+      var x = a[campo], y = b[campo]; if (x == null) return 1; if (y == null) return -1;
+      return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * (desc ? -1 : 1);
+    });
+    $("sp-lista-cont").textContent = lista.length + " programas · escopo " + ({ ATIVO: "ativos", FORA: "fora do escopo", TODOS: "todos" })[st.escopo];
+    var maior = Math.max.apply(null, lista.map(function (h) { return h.saldo_final; }).concat([1]));
+    if (!lista.length) { $("sp-lista-body").innerHTML = '<tr><td colspan="10"><div class="sp-vazio">Nenhum programa com estes filtros</div></td></tr>'; $("sp-lista-foot").innerHTML = ""; }
+    else $("sp-lista-body").innerHTML = lista.map(function (h) {
+      var tot = (h.entradas + h.saidas) || 1, aberto = st.aberto === h.programa_id;
+      return '<tr class="' + (aberto ? "sp-hl" : "") + '"><td><button class="sp-link" data-exp="' + h.programa_id + '" aria-expanded="' + aberto + '" aria-label="Últimos eventos de ' + esc(h.nome) + '">' + (aberto ? "▾" : "▸") + "</button></td>" +
+        '<td><button class="sp-link" style="color:var(--sp-ink)" data-prog="' + h.programa_id + '">' + esc(h.nome) + '</button><div class="sp-nota">' + esc(h.vertical) + (h.ativo ? "" : " · desativado") + "</div></td>" +
+        '<td class="r"><div class="sp-num">' + n(h.saldo_final) + '</div><div class="sp-bar"><i style="width:' + (h.saldo_final / maior * 100).toFixed(1) + '%"></i></div></td>' +
+        '<td class="r sp-num" style="color:' + COR.blue + '">' + (h.entradas ? s(h.entradas) : "—") + '</td><td class="r sp-num">' + (h.saidas ? s(-h.saidas) : "—") + "</td>" +
+        '<td><div class="sp-io" title="Entradas ' + n(h.entradas) + " · Saídas " + n(h.saidas) + '"><i style="width:' + (h.entradas / tot * 100) + "%;background:" + COR.blue + '"></i><i style="width:' + (h.saidas / tot * 100) + "%;background:" + COR.out + '"></i></div></td>' +
+        "<td>" + sparkline(h.mini) + '</td><td class="r">' + dias(h.cobertura_dias) + "</td>" +
+        "<td>" + d(h.ultimo_movimento) + '<div class="sp-nota">' + (TIPO_UM[h.ultimo_tipo] || "") + " · " + n(h.dias_sem_movimento) + " dias</div></td>" +
+        '<td><span class="sp-tag t-' + h.situacao + '">' + SIT[h.situacao] + "</span></td></tr>" +
+        (aberto ? '<tr><td></td><td colspan="9" style="background:#FAFBFC"><div id="sp-exp-' + h.programa_id + '" class="sp-nota">Carregando…</div></td></tr>' : "");
+    }).join("");
+    var t = lista.reduce(function (a, h) { a.s += h.saldo_final; a.e += h.entradas; a.o += h.saidas; return a; }, { s: 0, e: 0, o: 0 });
+    if (lista.length) $("sp-lista-foot").innerHTML = '<tr><td></td><td>' + lista.length + ' programas</td><td class="r sp-num">' + n(t.s) + '</td><td class="r sp-num">' + s(t.e) + '</td><td class="r sp-num">' + s(-t.o) + '</td><td colspan="5" class="sp-nota" style="font-weight:400">Totais da seleção atual</td></tr>';
+    $("sp-lista-body").querySelectorAll("[data-prog]").forEach(function (b) { b.onclick = function () { abrirPrograma(+b.dataset.prog); }; });
+    $("sp-lista-body").querySelectorAll("[data-exp]").forEach(function (b) { b.onclick = function () { var id = +b.dataset.exp; st.aberto = st.aberto === id ? -1 : id; desenharProgramas(); if (st.aberto === id) expandir(id); }; });
+
+    var top = lista.slice().sort(function (a, b) { return (b.entradas + b.saidas) - (a.entradas + a.saidas); }).filter(function (h) { return h.entradas + h.saidas > 0; }).slice(0, 10).reverse();
+    var totE = lista.reduce(function (a, h) { return a + h.entradas; }, 0), top2 = lista.slice().sort(function (a, b) { return b.entradas - a.entradas; }).slice(0, 2);
+    var e2 = top2[0] ? top2[0].entradas + (top2[1] ? top2[1].entradas : 0) : 0;
+    $("sp-div-tit").textContent = !totE ? "Sem entradas no período" : top2.length < 2 ? "Entradas de " + n(totE) + " no período" : "Os 2 programas com mais entradas somam " + n(e2) + ", " + pct(e2 / totE) + " do total";
+    grafico("sp-divergentes").setOption({
+      animation: false, grid: { left: 210, right: 70, top: 16, bottom: 30 },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: function (ps) { var h = top[ps[0].dataIndex]; return "<b>" + esc(h.nome) + "</b><br>Entradas: " + s(h.entradas) + "<br>Saídas: " + s(-h.saidas) + "<br>Líquido: " + s(h.entradas - h.saidas) + "<br>Último movimento: " + d(h.ultimo_movimento); } },
+      xAxis: { type: "value", axisLabel: { formatter: function (v) { return s(v); }, color: COR.muted }, splitLine: { lineStyle: { color: COR.line } } },
+      yAxis: { type: "category", data: top.map(function (h) { return h.nome.length > 30 ? h.nome.slice(0, 29) + "…" : h.nome; }), axisLabel: { color: COR.ink } },
+      series: [{ name: "Saídas", type: "bar", stack: "x", itemStyle: { color: COR.out }, data: top.map(function (h) { return -h.saidas; }),
+          label: { show: true, position: "left", fontSize: 11, color: COR.ink, formatter: function (p) { var h = top[p.dataIndex]; return h.entradas - h.saidas < 0 ? "líq. " + s(h.entradas - h.saidas) : ""; } } },
+        { name: "Entradas", type: "bar", stack: "x", itemStyle: { color: COR.blue }, data: top.map(function (h) { return h.entradas; }),
+          label: { show: true, position: "right", fontSize: 11, color: COR.ink, formatter: function (p) { var h = top[p.dataIndex]; return h.entradas - h.saidas >= 0 ? "líq. " + s(h.entradas - h.saidas) : ""; } } }]
+    }, true);
+    grafico("sp-divergentes").off("click");
+    grafico("sp-divergentes").on("click", function (p) { abrirPrograma(top[p.dataIndex].programa_id); });
+  }
+  document.querySelectorAll("[data-ord]").forEach(function (b) {
+    b.onclick = function () { var c = b.dataset.ord; st.ordenar = st.ordenar === "-" + c ? c : "-" + c; desenharProgramas(); };
+  });
+  function linhaConta(l) { return l.conta === "AREAS" ? "Área" + (l.area_nome ? ": " + esc(l.area_nome) : "") : "Conta principal"; }
+  function expandir(id) {
+    api("/programas/" + id + "/extrato", { de: st.de, ate: st.ate, limite: 5 }).then(function (r) {
+      var el = $("sp-exp-" + id); if (!el) return;
+      el.innerHTML = r.itens.length ? '<table class="sp-tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Conta</th><th class="r">Valor</th><th class="r">Saldo depois</th></tr></thead><tbody>' +
+        r.itens.slice(0, 5).map(function (l) { return "<tr><td>" + dh(l.data_hora) + "</td><td>" + TIPO_UM[l.tipo] + "</td><td>" + linhaConta(l) + '</td><td class="r sp-num">' + s(l.valor) + '</td><td class="r sp-num">' + n(l.saldo_depois) + "</td></tr>"; }).join("") +
+        '</tbody></table><button class="sp-link" data-prog-link="' + id + '">Abrir painel completo →</button>' : "Nenhum lançamento no período.";
+      var b = el.querySelector("[data-prog-link]"); if (b) b.onclick = function () { abrirPrograma(id); };
+    });
+  }
+
+  // ------------------------------------------------------------------ movimentações
+  var POR_PAGINA = 50;
+  Object.keys(NOME_TIPO).forEach(function (t) { var o = document.createElement("option"); o.value = t; o.textContent = TIPO_UM[t]; $("mv-tipo").appendChild(o); });
+  ["tipo", "conta", "origem"].forEach(function (c) { $("mv-" + c).onchange = function () { st.mv[c] = this.value; st.mv.pagina = 0; carregarMov(); }; });
+  var tVal; $("mv-valor").oninput = function () { var v = this.value.replace(/\D/g, ""); clearTimeout(tVal); tVal = setTimeout(function () { st.mv.valor_min = v; st.mv.pagina = 0; carregarMov(); }, 300); };
+  $("mv-limpar").onclick = function () { st.mv = { tipo: "", conta: "", origem: "", valor_min: "", pagina: 0 }; ["tipo", "conta", "origem"].forEach(function (c) { $("mv-" + c).value = ""; }); $("mv-valor").value = ""; carregarMov(); };
+  $("mv-ant").onclick = function () { if (st.mv.pagina > 0) { st.mv.pagina--; carregarMov(); } };
+  $("mv-prox").onclick = function () { st.mv.pagina++; carregarMov(); };
+  function carregarMov() {
+    var p = Object.assign(base(), { tipo: st.mv.tipo, conta: st.mv.conta, origem: st.mv.origem, valor_min: st.mv.valor_min, limite: POR_PAGINA, offset: st.mv.pagina * POR_PAGINA });
+    return api("/movimentacoes", p).then(function (r) {
+      var itens = r.itens, total = r.total;
+      if (DEMO) {   // na demonstração os filtros próprios rodam no navegador
+        itens = filtraLocal(itens).filter(function (l) {
+          return (!st.mv.tipo || l.tipo === st.mv.tipo) && (!st.mv.conta || l.conta === st.mv.conta) && (!st.mv.origem || l.origem === st.mv.origem) && (!st.mv.valor_min || Math.abs(l.valor) >= +st.mv.valor_min);
+        });
+        total = itens.length; cache.mov = itens; itens = itens.slice(st.mv.pagina * POR_PAGINA, (st.mv.pagina + 1) * POR_PAGINA);
+      }
+      var paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      $("mv-cont").textContent = n(total) + " lançamentos entre " + d(st.de) + " e " + d(st.ate) + (st.mv.tipo ? " · " + TIPO_UM[st.mv.tipo] : "");
+      $("mv-pag").textContent = "Página " + (st.mv.pagina + 1) + " de " + paginas;
+      $("mv-ant").disabled = st.mv.pagina === 0; $("mv-prox").disabled = st.mv.pagina + 1 >= paginas;
+      $("mv-body").innerHTML = itens.length ? itens.map(function (l) {
+        return "<tr><td>" + dh(l.data_hora) + '</td><td><button class="sp-link" style="color:var(--sp-ink)" data-prog="' + l.programa_id + '">' + esc(l.programa_nome) + "</button></td><td>" + TIPO_UM[l.tipo] + (l.tipo === "NAO_MAPEADO" ? ' <span class="sp-tag p-ALTA">' + esc(l.codigo_origem) + "</span>" : "") +
+          "</td><td>" + linhaConta(l) + '</td><td class="r sp-num" style="color:' + (l.valor >= 0 ? COR.blue : "#3E4757") + '">' + s(l.valor) + '</td><td class="r sp-num">' + n(l.saldo_programa_depois) +
+          "</td><td>" + esc(l.descricao || "") + "</td><td>" + (l.pedido_id || "") + (l.destino ? ' <span class="sp-nota">' + esc(l.destino) + "</span>" : "") + "</td><td>" + esc(l.origem || "") + (l.usuario ? ' <span class="sp-nota">' + esc(l.usuario) + "</span>" : "") + "</td></tr>";
+      }).join("") : '<tr><td colspan="9"><div class="sp-vazio">Nenhum lançamento com estes filtros</div></td></tr>';
+      $("mv-body").querySelectorAll("[data-prog]").forEach(function (b) { b.onclick = function () { abrirPrograma(+b.dataset.prog); }; });
+    }).catch(function (e) { estado($("mv-body"), e.message, true); });
+  }
+
+  // ------------------------------------------------------------------ painel do programa
+  var ultimoFoco = null;
+  function fecharPrograma() { document.body.classList.remove("sp-open"); if (ultimoFoco) ultimoFoco.focus(); }
+  $("dr-fechar").onclick = fecharPrograma; $("sp-drawer-bg").onclick = fecharPrograma;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("sp-open")) fecharPrograma(); });
+  function abrirPrograma(id) {
+    ultimoFoco = document.activeElement;
+    document.body.classList.add("sp-open"); $("dr-fechar").focus();
+    $("dr-nome").textContent = "Carregando…"; $("dr-sub").textContent = ""; $("dr-cards").innerHTML = "";
+    Promise.all([api("/programas/" + id, { de: st.de, ate: st.ate }), api("/programas/" + id + "/extrato", { de: st.de, ate: st.ate, limite: 200 })]).then(function (rs) {
+      var r = rs[0], ext = rs[1], h = r.programa;
+      $("dr-nome").textContent = h.nome; $("dr-sub").textContent = h.vertical + " · " + h.url + (h.ativo ? "" : " · desativado");
+      $("dr-cards").innerHTML = [
+        ["Saldo em " + d(st.ate), n(h.saldo_final), "principal " + n(h.saldo_principal_final) + " · áreas " + n(h.saldo_areas_final)],
+        ["Variação desde " + d(st.de), s(h.variacao), pct(h.variacao_pct, true) + " · entradas " + s(h.entradas) + " · saídas " + s(-h.saidas)],
+        ["Último movimento", d(h.ultimo_movimento), (TIPO_UM[h.ultimo_tipo] || "") + " · cobertura " + dias(h.cobertura_dias)]
+      ].map(function (c) { return '<div><div class="sp-nota">' + c[0] + '</div><div class="sp-num" style="font-size:20px">' + c[1] + '</div><div class="sp-nota">' + c[2] + "</div></div>"; }).join("");
+      // cascata do programa
+      var mapa = {}; r.cascata.forEach(function (c) { mapa[c.tipo + "|" + c.sentido] = c; });
+      var et = ETAPAS.map(function (e) { return { t: e[0], se: e[1], c: mapa[e[0] + "|" + e[1]] }; }).filter(function (e) { return e.c && e.c.valor !== 0; });
+      var nomes = ["Saldo " + dm(st.de)].concat(et.map(function (e) { return rotuloEtapa(e.t, e.se); }), ["Saldo " + dm(st.ate)]);
+      var acc = h.saldo_inicial, bs = [0], vs = [h.saldo_inicial], cs = [COR.ink];
+      et.forEach(function (e) { var v = e.c.valor; bs.push(v >= 0 ? acc : acc + v); vs.push(Math.abs(v)); cs.push(v >= 0 ? COR.blue : COR.out); acc += v; });
+      bs.push(0); vs.push(h.saldo_final); cs.push(COR.ink);
+      $("dr-cas-tit").textContent = et.length ? "Entrou " + n(h.entradas) + " e saiu " + n(h.saidas) + " no período" : "Sem movimento no período";
+      grafico("dr-cascata").setOption({ animation: false, grid: { left: 64, right: 10, top: 22, bottom: 40 }, tooltip: { trigger: "item", formatter: function (p) { return p.seriesIndex ? "<b>" + nomes[p.dataIndex] + "</b><br>" + n(vs[p.dataIndex]) : ""; } },
+        xAxis: { type: "category", data: nomes, axisLabel: { interval: 0, fontSize: 10, color: COR.muted } }, yAxis: { type: "value", axisLabel: { color: COR.muted, formatter: n }, splitLine: { lineStyle: { color: COR.line } } },
+        series: [{ type: "bar", stack: "c", silent: true, itemStyle: { color: "transparent" }, data: bs }, { type: "bar", stack: "c", barMaxWidth: 44, data: vs.map(function (v, i) { return { value: v, itemStyle: { color: cs[i] } }; }), label: { show: true, position: "top", fontSize: 10, formatter: function (p) { var i = p.dataIndex; return i === 0 || i === nomes.length - 1 ? n(vs[i]) : s(et[i - 1].c.valor); } } }] }, true);
+      // série 52 semanas
+      grafico("dr-serie").setOption({ animation: false, grid: { left: 64, right: 10, top: 10, bottom: 28 }, tooltip: { trigger: "axis", formatter: function (ps) { var p = r.serie[ps[0].dataIndex]; return "<b>" + d(p.inicio) + " a " + d(p.fim) + "</b><br>Saldo: " + n(p.saldo_fim) + "<br>Entradas: " + s(p.entradas) + "<br>Saídas: " + s(-p.saidas); } },
+        xAxis: { type: "category", data: r.serie.map(function (p) { return dm(p.fim); }), axisLabel: { color: COR.muted, fontSize: 10 } }, yAxis: { type: "value", scale: true, axisLabel: { color: COR.muted, formatter: n }, splitLine: { lineStyle: { color: COR.line } } },
+        series: [{ type: "line", data: r.serie.map(function (p) { return p.saldo_fim; }), symbolSize: 4, lineStyle: { color: COR.ink, width: 2 }, itemStyle: { color: COR.ink }, areaStyle: { color: "rgba(22,27,38,.05)" },
+          markLine: { silent: true, symbol: "none", lineStyle: { color: COR.out, type: "dashed" }, data: [{ xAxis: dm(r.serie[Math.max(0, r.serie.length - 2)].fim) }], label: { show: false } } }] }, true);
+      // áreas
+      $("dr-areas").innerHTML = r.areas.map(function (a) { return "<tr><td>" + esc(a.nome) + '</td><td class="r sp-num">' + n(a.saldo_inicial) + '</td><td class="r sp-num">' + s(a.entradas) + '</td><td class="r sp-num">' + s(-a.saidas) + '</td><td class="r sp-num">' + n(a.transf_recebida) + '</td><td class="r sp-num">' + n(a.transf_enviada) + '</td><td class="r sp-num"><b>' + n(a.saldo_final) + "</b></td></tr>"; }).join("");
+      // linha do tempo
+      var tipos = Object.keys(TIPO_UM).filter(function (t) { return ext.itens.some(function (l) { return l.tipo === t; }); });
+      var maxV = Math.max.apply(null, ext.itens.map(function (l) { return Math.abs(l.valor); }).concat([1]));
+      var corT = { CREDITO: COR.blue, ESTORNO_RESGATE: "#5B8DEF", RESGATE: COR.out, ESTORNO_CREDITO: "#3E4757", EXPIRACAO: "#B4540A", AJUSTE: COR.amber, NAO_MAPEADO: "#9B1C1C", TRANSFERENCIA: "#C9CDD4" };
+      grafico("dr-timeline").setOption({ animation: false, grid: { left: 130, right: 16, top: 10, bottom: 28 },
+        tooltip: { trigger: "item", formatter: function (p) { var l = p.data.l; return "<b>" + dh(l.data_hora) + " · " + TIPO_UM[l.tipo] + "</b><br>" + linhaConta(l) + "<br>Valor: " + s(l.valor) + "<br>Saldo depois: " + n(l.saldo_depois) + (l.pedido_id ? "<br>Pedido " + l.pedido_id : ""); } },
+        xAxis: { type: "time", min: st.de, max: st.ate + "T23:59:59", axisLabel: { color: COR.muted, fontSize: 10, formatter: function (v) { var x = new Date(v); return ("0" + x.getDate()).slice(-2) + "/" + ("0" + (x.getMonth() + 1)).slice(-2); } } },
+        yAxis: { type: "category", data: tipos.map(function (t) { return TIPO_UM[t]; }), axisLabel: { color: COR.ink, fontSize: 11 } },
+        series: [{ type: "scatter", data: ext.itens.map(function (l) { return { value: [l.data_hora, TIPO_UM[l.tipo]], l: l, symbolSize: 8 + 26 * Math.sqrt(Math.abs(l.valor) / maxV), itemStyle: { color: corT[l.tipo], opacity: .85 } }; }) }] }, true);
+      grafico("dr-timeline").off("mouseover");
+      grafico("dr-timeline").on("mouseover", function (p) { var row = document.querySelector('#dr-extrato tr[data-id="' + p.data.l.lancamento_id + '"]'); document.querySelectorAll("#dr-extrato tr").forEach(function (t) { t.classList.remove("sp-hl"); }); if (row) { row.classList.add("sp-hl"); row.scrollIntoView({ block: "nearest" }); } });
+      // extrato
+      $("dr-extrato").innerHTML = ext.itens.length ? ext.itens.map(function (l) {
+        return '<tr data-id="' + l.lancamento_id + '"><td>' + dh(l.data_hora) + "</td><td>" + TIPO_UM[l.tipo] + "</td><td>" + linhaConta(l) + '</td><td class="r sp-num" style="color:' + (l.valor >= 0 ? COR.blue : "#3E4757") + '">' + s(l.valor) + '</td><td class="r sp-num">' + n(l.saldo_depois) + "</td><td>" + esc(l.descricao || "") + "</td><td>" + (l.pedido_id || "") + "</td></tr>";
+      }).join("") : '<tr><td colspan="7"><div class="sp-vazio">Nenhum lançamento entre ' + d(st.de) + " e " + d(st.ate) + "</div></td></tr>";
+      $("dr-ext-cont").textContent = ext.total > ext.itens.length ? "Mostrando " + ext.itens.length + " de " + ext.total + " lançamentos. Exportar para ver todos." : ext.total + " lançamentos no período.";
+      ["dr-cascata", "dr-serie", "dr-timeline"].forEach(function (g) { grafico(g).resize(); });
+    }).catch(function (e) { $("dr-nome").textContent = e.message; });
+  }
+
+  // ------------------------------------------------------------------ exportação
+  $("sp-exportar").onclick = function () {
+    var visao = st.aba === "movimentacoes" ? "movimentacoes" : "programas";
+    if (!DEMO) {
+      var p = Object.assign(base(), { visao: visao, formato: "csv" }, visao === "movimentacoes" ? { tipo: st.mv.tipo, conta: st.mv.conta, origem: st.mv.origem, valor_min: st.mv.valor_min } : {});
+      location.href = API + "/exportar?" + Object.keys(p).filter(function (k) { return p[k]; }).map(function (k) { return k + "=" + encodeURIComponent(p[k]); }).join("&");
+      return;
+    }
+    var cel = function (v) { return v == null ? "" : typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : String(v).replace(/;/g, ","); };
+    var linhas = visao === "programas"
+      ? [["Programa", "Vertical", "Conta principal", "Áreas", "Saldo final", "Saldo inicial", "Variação", "Entradas", "Saídas", "Último movimento", "Cobertura (dias)", "Situação"]].concat(filtraLocal(cache.programas).map(function (h) { return [h.nome, h.vertical, h.saldo_principal_final, h.saldo_areas_final, h.saldo_final, h.saldo_inicial, h.variacao, h.entradas, h.saidas, d(h.ultimo_movimento), h.cobertura_dias, SIT[h.situacao]]; }))
+      : [["Data e hora", "Programa", "Tipo", "Conta", "Área", "Valor", "Saldo do programa depois", "Descrição", "Pedido", "Origem"]].concat(cache.mov.map(function (l) { return [dh(l.data_hora), l.programa_nome, TIPO_UM[l.tipo], l.conta, l.area_nome, l.valor, l.saldo_programa_depois, l.descricao, l.pedido_id, l.origem]; }));
+    var blob = new Blob(["﻿" + linhas.map(function (r) { return r.map(cel).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "saldos-" + visao + "-" + st.de.replace(/-/g, "") + "-" + st.ate.replace(/-/g, "") + ".csv"; a.click();
+  };
+
+  carregar();
+})();
+</script>
+</body>
+</html>

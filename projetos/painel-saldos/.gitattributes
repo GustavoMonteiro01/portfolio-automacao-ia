@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+front/vendor/* linguist-vendored
+front/mock/* linguist-generated
