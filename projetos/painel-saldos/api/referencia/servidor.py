@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 import psycopg2, psycopg2.extras
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PREFIXO = "/admin/api/relatorios/saldos-programas"
+PREFIXO = "/api/relatorios/saldos-programas"
 ESCOPO_DIAS = 180
 MAX_EXPORTAR = 100_000
 TIPOS = ("CREDITO", "ESTORNO_RESGATE", "RESGATE", "ESTORNO_CREDITO", "EXPIRACAO", "AJUSTE", "TRANSFERENCIA", "NAO_MAPEADO")

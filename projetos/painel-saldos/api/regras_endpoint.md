@@ -2,7 +2,7 @@
 
 Contrato em `openapi.yaml`. Aqui está o que cada endpoint faz por dentro, em pseudocódigo neutro. As consultas citadas (3.x, 4.x) estão em `sql/03_consultas_painel.sql` e `sql/04_conferencia.sql`.
 
-Prefixo: `/admin/api/relatorios/saldos-programas`. Todas as respostas em JSON, valores em pontos (número, sem decimais na tela), datas `AAAA-MM-DD` no fuso America/Sao_Paulo.
+Prefixo: `/api/relatorios/saldos-programas`. Todas as respostas em JSON, valores em pontos (número, sem decimais na tela), datas `AAAA-MM-DD` no fuso America/Sao_Paulo.
 
 ## 1. Acesso
 

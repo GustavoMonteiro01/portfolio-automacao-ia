@@ -6,7 +6,7 @@ info:
     Leitura do saldo dos programas a partir do extrato (sem tabela de foto diária).
     Regras internas em regras_endpoint.md; SQL em sql/03_consultas_painel.sql e sql/04_conferencia.sql.
 servers:
-  - url: /admin/api/relatorios/saldos-programas
+  - url: /api/relatorios/saldos-programas
 security:
   - sessaoAdmin: []
 
