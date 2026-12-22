@@ -390,7 +390,7 @@ def gerar_demo(db, ate="2026-11-23"):
     destino = os.path.join(BASE, "front", "mock", "demo-api.js")
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     with open(destino, "w", encoding="utf-8") as f:
-        f.write("/* Demonstração com DADOS FICTÍCIOS: respostas da API de referência (api/referencia/servidor.py)\n"
+        f.write("/* Demonstração com DADOS SIMULADOS: respostas da API de referência (api/referencia/servidor.py)\n"
                 "   sobre dados/exemplo + 2 programas de teste. Arquivo gerado; remover em produção. */\n")
         f.write("window.DEMO_API=" + json.dumps(dict(hoje=ate, respostas=resp), default=_json, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print(f"{len(resp)} respostas gravadas em {destino} ({os.path.getsize(destino) / 1e6:.1f} MB)")

@@ -1,4 +1,4 @@
--- Modelo estrela do monitor de resgates (dados fictícios).
+-- Modelo estrela do monitor de resgates (dados simulados).
 -- Grão de cada tabela documentado ao lado do nome.
 
 CREATE TABLE dim_parceiro (          -- uma linha por parceiro fornecedor de vouchers

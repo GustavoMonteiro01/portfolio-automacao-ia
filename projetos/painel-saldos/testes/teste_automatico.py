@@ -4,7 +4,7 @@ Teste automático do pacote · Painel de Saldos dos Programas (v2, sem foto diá
 
 O que faz
   1. Cria tabelas de origem de teste (src_*) num PostgreSQL vazio.
-  2. Monta o extrato a partir de um histórico semanal (dados/exemplo, fictício, ou outra pasta em DADOS_DIR):
+  2. Monta o extrato a partir de um histórico semanal (dados/exemplo, simulado, ou outra pasta em DADOS_DIR):
      cada diferença entre leituras vira lançamento (crédito, resgate ou transferência).
   3. Aplica sql/01_views_origem.sql trocando os <marcadores> pelas tabelas de teste.
   4. Roda as consultas de sql/03 e sql/04 e confere com os mesmos números calculados em Python, direto do CSV.

@@ -44,7 +44,7 @@ WHERE rn = 1;
 ## Código de exemplo
 - **Python:** [`exemplos/conciliacao`](../exemplos/conciliacao), com status final, desempate determinístico, taxa por linha × taxa real e conciliação por chave e valor.
 - **SQL:** [`exemplos/sql`](../exemplos/sql), em que a coluna "taxa por linha" mostra quanto a métrica infla. Um teste confere se o SQL e o Python chegam ao mesmo status final.
-- Os números dos exemplos são fictícios.
+- Os números dos exemplos são simulados.
 
 ## Stack
 Python · SQL · CSV · planilhas · estrutura de pastas no Google Drive

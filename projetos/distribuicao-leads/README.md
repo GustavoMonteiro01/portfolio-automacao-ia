@@ -6,7 +6,7 @@ Funciona com qualquer ferramenta de formulário, CRM ou modelo de IA que tenha A
 
 **Status:** projeto em andamento, testado com CRM e IA simulados; ainda não está em produção.
 
-**Como foi feito:** as regras, os casos de borda e as decisões são do projeto que eu conduzo; o código foi escrito em par com IA, e eu reviso e decido o que entra. Dados e nomes são fictícios.
+**Como foi feito:** as regras, os casos de borda e as decisões são do projeto que eu conduzo; o código foi escrito em par com IA, e eu reviso e decido o que entra. Os dados são simulados e os nomes, inventados.
 
 ## O que ele garante
 
@@ -47,7 +47,7 @@ Precisa só do Python 3.11 ou mais novo. No Windows, rode antes `pip install tzd
 python -m distribuicao_leads demo
 ```
 
-O comando roda 8 cenários com dados fictícios. CRM, IA e relógio são simulados, e nada sai da sua máquina.
+O comando roda 8 cenários com dados simulados. CRM, IA e relógio também são simulados, e nada sai da sua máquina.
 
 Para rodar os testes:
 

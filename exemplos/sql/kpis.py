@@ -1,4 +1,4 @@
-"""Mini-BI do monitor de resgates em SQLite (biblioteca padrão), com dados fictícios.
+"""Mini-BI do monitor de resgates em SQLite (biblioteca padrão), com dados simulados.
 
 Gera uma base sintética reproduzível (seed fixa), cria o modelo estrela de
 ``schema.sql`` e roda as consultas de ``consultas/``.
@@ -25,7 +25,7 @@ CATALOGOS = [
     ("Catálogo Varejo", "varejo"),
     ("Catálogo Serviços", "serviços"),
 ]
-# probabilidade de falha em cada tentativa, por parceiro (fictícia)
+# probabilidade de falha em cada tentativa, por parceiro (simulada)
 FALHA_POR_TENTATIVA = {1: 0.05, 2: 0.15, 3: 0.30}
 
 
@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.salvar:
-        Path(args.salvar).unlink(missing_ok=True)  # base fictícia: sempre gerada do zero
+        Path(args.salvar).unlink(missing_ok=True)  # base simulada: sempre gerada do zero
     conexao = criar_base(args.salvar or ":memory:")
     try:
         popular(conexao)

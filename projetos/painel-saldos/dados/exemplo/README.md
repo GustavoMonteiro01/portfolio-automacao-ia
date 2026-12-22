@@ -1,6 +1,6 @@
 # Dados de exemplo
 
-Tudo aqui é fictício, gerado por `scripts/gerar_dados_exemplo.py` com semente fixa.
+Tudo aqui é simulado, gerado por `scripts/gerar_dados_exemplo.py` com semente fixa.
 
 | Arquivo | Colunas |
 |---|---|

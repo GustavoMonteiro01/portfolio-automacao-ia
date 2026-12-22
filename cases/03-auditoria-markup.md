@@ -28,7 +28,7 @@ flowchart LR
 - **Regra de qualidade de dados com quarentena:** custo zerado, campo vazio ou valor inválido aparecem separados e não quebram a rotina.
 
 ## Código de exemplo
-[`exemplos/auditoria_markup`](../exemplos/auditoria_markup) traz a regra de cálculo, a classificação (OK, ABAIXO, ACIMA, DADO_INVALIDO), um CSV fictício e os testes em [`tests/test_auditoria_markup.py`](../tests/test_auditoria_markup.py).
+[`exemplos/auditoria_markup`](../exemplos/auditoria_markup) traz a regra de cálculo, a classificação (OK, ABAIXO, ACIMA, DADO_INVALIDO), um CSV simulado e os testes em [`tests/test_auditoria_markup.py`](../tests/test_auditoria_markup.py).
 
 ```bash
 python -m exemplos.auditoria_markup.auditoria exemplos/auditoria_markup/dados_exemplo.csv

@@ -2,7 +2,7 @@
 
 Cada rota tem uma fila de respostas (status, corpo, cabeçalhos). A última resposta
 da fila se repete, então ``[(503, ...), (200, ...)]`` simula uma falha temporária
-seguida de sucesso. Status ``CORTAR`` fecha a conexão sem responder. Os dados são fictícios.
+seguida de sucesso. Status ``CORTAR`` fecha a conexão sem responder. Os dados são simulados.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ def _pagina(dados: list[dict], proxima: str | None) -> dict:
 
 
 def rotas_de_exemplo() -> dict[str, list[Resposta]]:
-    """Três páginas de pedidos fictícios; a primeira falha uma vez com 503."""
+    """Três páginas de pedidos simulados; a primeira falha uma vez com 503."""
     status = ["sucesso", "sucesso", "falha", "sucesso", "pendente"]
     parceiros = ["parceiro-a", "parceiro-b", "parceiro-c"]
     pedidos = [

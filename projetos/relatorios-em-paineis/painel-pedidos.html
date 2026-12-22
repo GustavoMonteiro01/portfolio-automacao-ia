@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel de pedidos · dados fictícios</title>
+<title>Painel de pedidos · dados simulados</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#171b26;--ink2:#565d6d;--line:#dfe2e8;--azul:#1d5fd1;--claro:#c3cad6;--verm:#b3261e;--ambar:#8a5a00;--verde:#1b6e3c}
 *{box-sizing:border-box}
@@ -39,7 +39,7 @@ th button{border:0;background:none;font-weight:600;padding:0;color:inherit}.num{
 <body>
 <main>
   <div class="topo">
-    <div><h1>Pedidos</h1><p class="aviso">Demonstração com dados fictícios. Hoje = 30/11/2026.</p></div>
+    <div><h1>Pedidos</h1><p class="aviso">Demonstração com dados simulados. Hoje = 30/11/2026.</p></div>
     <div class="acoes"><button class="btn sec" id="limpar">Limpar filtros</button> <button class="btn" id="exportar">Exportar o que está filtrado</button></div>
   </div>
   <section class="bloco filtros" aria-label="Filtros">
@@ -60,7 +60,7 @@ th button{border:0;background:none;font-weight:600;padding:0;color:inherit}.num{
 </main>
 <script>
 "use strict";
-// ---------- dados fictícios, sempre iguais (gerador com semente fixa) ----------
+// ---------- dados simulados, sempre iguais (gerador com semente fixa) ----------
 const HOJE = Date.UTC(2026, 10, 30), DIA = 864e5, POR_PAGINA = 20;
 const PARCEIROS = ["Loja Aurora", "Mercado Bosque", "Cine Cometa", "Livraria Duna", "Esporte Eixo", "Farmácia Foz", "Café Girassol", "Casa Horizonte"];
 const SITUACOES = ["Concluído", "Pendente", "Cancelado", "Reembolsado"];

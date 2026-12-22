@@ -16,9 +16,9 @@ Todo case traz objetivo, status e meu papel; os entregues também mostram o que 
 | [**Distribuição automática de leads**](projetos/distribuicao-leads) | Serviço em Python: webhook, carteira, rodízio, integração com CRM e agente de IA que cita a fonte | 53 testes e demonstração com 8 cenários |
 | [**Relatórios em painéis**](projetos/relatorios-em-paineis) | Estudo e protótipo: como trocar planilhas por painel ou tela de consulta, com filtros, comparação de períodos e exportação | Tela conferida em um navegador real |
 
-[![Painel de saldos com dados fictícios](projetos/painel-saldos/docs/img/visao-geral.png)](projetos/painel-saldos)
+[![Painel de saldos com dados simulados](projetos/painel-saldos/docs/img/visao-geral.png)](projetos/painel-saldos)
 
-Os três usam dados fictícios e ainda não estão em produção. Os dois primeiros estão **em andamento**; o terceiro é um **estudo com protótipo**.
+Os três usam dados simulados e ainda não estão em produção. Os dois primeiros estão **em andamento**; o terceiro é um **estudo com protótipo**.
 
 ## Comece por aqui (5 minutos)
 1. [Case 04 · Conciliação](cases/04-conciliacao-parceiros.md): por que o grão da tabela muda a taxa de falha, com a regra em Python e em SQL.
@@ -39,7 +39,7 @@ Os três usam dados fictícios e ainda não estão em produção. Os dois primei
 
 | # | Case | Competência de dados | Status | Código |
 |---|---|---|---|---|
-| 06 | [Monitor de resgates](cases/06-monitor-resgates.md) | modelo estrela, dicionário de KPIs | Especificação + protótipo fictício | [SQL](exemplos/sql) |
+| 06 | [Monitor de resgates](cases/06-monitor-resgates.md) | modelo estrela, dicionário de KPIs | Especificação + protótipo com dados simulados | [SQL](exemplos/sql) |
 | 07 | [Severidade de tickets SEV1 a SEV4](cases/07-severidade-tickets.md) | indicadores p50/p90 por severidade | Em implantação | — |
 | 05 | [Agente de tickets somente leitura](cases/05-agente-tickets-somente-leitura.md) | governança de dados em IA | Em desenho | — |
 
@@ -49,7 +49,7 @@ Os três usam dados fictícios e ainda não estão em produção. Os dois primei
 | Coleta de API REST paginada e armazém de documentos JSON | HTTP, retry, paginação, modelo NoSQL | [api_coleta](exemplos/api_coleta) |
 
 ## Como este portfólio foi feito
-- Os cases descrevem trabalho real. Nomes de empresas, clientes, sistemas e pessoas foram removidos, e **todos os números dos exemplos são fictícios**.
+- Os cases descrevem trabalho real. Nomes de empresas, clientes, sistemas e pessoas foram removidos, e **todos os números dos exemplos são simulados**.
 - O código dos projetos e dos exemplos foi **escrito em par com o Claude Code**: as regras de negócio e os casos de borda vêm dos projetos reais; eu reviso e decido o que entra, e cada exemplo roda no CI a cada mudança.
 - Meu Python ainda é básico e está em evolução (pytest, Git no dia a dia, NoSQL); meu forte é SQL, planilhas, especificação e automação.
 
@@ -69,7 +69,7 @@ python -m pip install -e ".[dev]"
 make teste       # testes com cobertura mínima de 90%
 make kpis        # KPIs do mini-BI em SQL
 make auditoria   # auditoria de markup no CSV de exemplo (sai com código 1: há 3 problemas plantados)
-make coleta      # coleta de uma API local e fictícia, com retry e armazém de documentos
+make coleta      # coleta de uma API local e simulada, com retry e armazém de documentos
 ```
 
 O CI roda lint (ruff), formatação e testes em Python 3.10 a 3.13.

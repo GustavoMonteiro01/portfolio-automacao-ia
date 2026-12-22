@@ -1,4 +1,4 @@
-"""Demonstração: coleta uma API paginada (local e fictícia) e guarda os documentos.
+"""Demonstração: coleta uma API paginada (local e simulada) e guarda os documentos.
 
     python -m exemplos.api_coleta.demo
 

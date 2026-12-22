@@ -6,7 +6,7 @@ Exemplo de estudo, não é um case: cobre o lado "puxar dados de uma API" e o mo
 python -m exemplos.api_coleta.demo
 ```
 
-Sobe uma API local e fictícia com 3 páginas de pedidos, em que a primeira página falha uma vez com 503. A saída mostra a nova tentativa, a coleta das 3 páginas e consultas sobre os documentos guardados.
+Sobe uma API local e simulada com 3 páginas de pedidos, em que a primeira página falha uma vez com 503. A saída mostra a nova tentativa, a coleta das 3 páginas e consultas sobre os documentos guardados.
 
 ```mermaid
 flowchart LR

@@ -1,6 +1,6 @@
 # Estudo: de planilha para painel ou consulta
 
-Inventário fictício de uma loja virtual com vários parceiros, usado para mostrar o método.
+Inventário de exemplo de uma loja virtual com vários parceiros, usado para mostrar o método.
 
 ## 1. Inventário
 

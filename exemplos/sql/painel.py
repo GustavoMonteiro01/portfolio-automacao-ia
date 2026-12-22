@@ -1,4 +1,4 @@
-"""Gera um painel estático em SVG a partir das consultas do mini-BI (dados fictícios).
+"""Gera um painel estático em SVG a partir das consultas do mini-BI (dados simulados).
 
     python -m exemplos.sql.painel exemplos/sql/painel.svg
 
@@ -76,7 +76,7 @@ def gerar_svg(conexao) -> str:
         _texto(
             32,
             66,
-            "Dados fictícios, gerados pelo próprio exemplo. Fonte: consultas SQL desta pasta.",
+            "Dados simulados, gerados pelo próprio exemplo. Fonte: consultas SQL desta pasta.",
             cor=TINTA_2,
         ),
     ]
@@ -115,7 +115,7 @@ def gerar_svg(conexao) -> str:
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" font-family="{FONTE}" role="img">'
-        "<title>Painel do monitor de resgates com dados fictícios</title>"
+        "<title>Painel do monitor de resgates com dados simulados</title>"
         f'<rect width="900" height="450" rx="10" fill="#ffffff" stroke="{GRADE}"/>'
         + "\n".join(partes)
         + "</svg>\n"

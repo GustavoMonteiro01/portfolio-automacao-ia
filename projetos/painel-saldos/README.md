@@ -4,11 +4,11 @@ Tela de BI para acompanhar o saldo de cada programa em qualquer data, tudo o que
 
 **Status:** projeto em andamento. É a referência para o time de desenvolvimento, ainda não ligada a uma base real.
 
-**Como foi feito:** as regras, os casos de borda e as decisões são do projeto que eu conduzo; o código foi escrito em par com IA, e eu reviso e decido o que entra. Dados e nomes são fictícios.
+**Como foi feito:** as regras, os casos de borda e as decisões são do projeto que eu conduzo; o código foi escrito em par com IA, e eu reviso e decido o que entra. Os dados são simulados e os nomes, inventados.
 
-![Visão geral do painel com dados fictícios](docs/img/visao-geral.png)
+![Visão geral do painel com dados simulados](docs/img/visao-geral.png)
 
-> Todos os dados deste repositório são fictícios. Não inclua nomes ou saldos de clientes: veja [dados/exemplo](dados/exemplo/README.md).
+> Todos os dados deste repositório são simulados. Não inclua nomes ou saldos de clientes: veja [dados/exemplo](dados/exemplo/README.md).
 
 ## Ver funcionando
 

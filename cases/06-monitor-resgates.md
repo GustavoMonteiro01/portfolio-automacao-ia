@@ -1,6 +1,6 @@
 # 06 · Monitor de resgates (pedido > voucher > resgate)
 
-**Status:** estudo e especificação; protótipo em SQL com dados fictícios · **Área:** operações / BI · **Meu papel:** desenho do painel, regras e indicadores
+**Status:** estudo e especificação; protótipo em SQL com dados simulados · **Área:** operações / BI · **Meu papel:** desenho do painel, regras e indicadores
 
 ## Objetivo
 Um pedido feito com pontos passa por etapas até o cliente usar o benefício: pedido, emissão do voucher pelo parceiro e resgate. O objetivo é enxergar cada pedido nessa esteira e ser avisado quando uma etapa não acontece, principalmente do lado do parceiro.
@@ -32,7 +32,7 @@ flowchart LR
 | Volume por catálogo | pedidos | — | mês | pedido |
 
 ## Protótipo
-O modelo estrela, as consultas SQL e as regras de qualidade de dados estão em [`exemplos/sql`](../exemplos/sql), com base fictícia gerada por script e testes automatizados. O `--salvar base.db` grava a base para abrir no DBeaver ou no Power BI (via conector ODBC do SQLite).
+O modelo estrela, as consultas SQL e as regras de qualidade de dados estão em [`exemplos/sql`](../exemplos/sql), com base simulada gerada por script e testes automatizados. O `--salvar base.db` grava a base para abrir no DBeaver ou no Power BI (via conector ODBC do SQLite).
 
 ## Stack
 SQL (SQLite no protótipo) · modelo estrela · painel de BI · alertas

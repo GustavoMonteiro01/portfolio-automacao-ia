@@ -1,4 +1,4 @@
-"""Demonstração dos 8 cenários com CRM, IA e relógio simulados. Dados fictícios."""
+"""Demonstração dos 8 cenários com dados, CRM, IA e relógio simulados."""
 
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def executar(pasta_config: str | Path) -> None:
     def novo() -> Ambiente:
         return Ambiente(pasta_config)
 
-    print("Demonstração com dados fictícios. CRM, IA e relógio são simulados.")
+    print("Demonstração com dados, CRM, IA e relógio simulados.")
 
     amb = novo()
     amb.empresa("10", "Alfa Seguros", "101", dominios=["alfa.exemplo.com"], porte=900)

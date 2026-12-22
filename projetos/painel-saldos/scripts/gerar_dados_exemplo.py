@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gera dados/exemplo/*.csv: histórico FICTÍCIO no mesmo formato da planilha semanal.
+Gera dados/exemplo/*.csv: histórico SIMULADO no mesmo formato da planilha semanal.
 
 Nenhum nome, URL ou saldo vem de cliente real. A semente é fixa, então o
 resultado é sempre o mesmo.
@@ -45,7 +45,7 @@ def main():
     ):
         with open(os.path.join(DESTINO, arquivo), "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, delimiter=";", lineterminator="\n"); w.writerow(cabecalho); w.writerows(linhas)
-    print(f"{TOTAL} programas fictícios, {len(semanas)} leituras, em {DESTINO}")
+    print(f"{TOTAL} programas simulados, {len(semanas)} leituras, em {DESTINO}")
 
 
 if __name__ == "__main__":

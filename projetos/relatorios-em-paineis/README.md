@@ -4,9 +4,9 @@ Estudo de como trocar relatórios que só existem como planilha por telas que re
 
 **Status:** estudo com protótipo. Não está em produção.
 
-**Como foi feito:** o método e as regras são meus; o código foi escrito em par com IA, e eu reviso e decido o que entra. O inventário, os parceiros e os números são fictícios.
+**Como foi feito:** o método e as regras são meus; o código foi escrito em par com IA, e eu reviso e decido o que entra. Os dados são simulados; o inventário e os nomes dos parceiros são inventados.
 
-![Painel de pedidos com dados fictícios](docs/img/painel-pedidos.png)
+![Painel de pedidos com dados simulados](docs/img/painel-pedidos.png)
 
 ## O problema
 

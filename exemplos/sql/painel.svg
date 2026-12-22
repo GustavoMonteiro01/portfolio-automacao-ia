@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img"><title>Painel do monitor de resgates com dados fictícios</title><rect width="900" height="450" rx="10" fill="#ffffff" stroke="#dddddd"/><text x="32" y="44" font-size="22" fill="#191919" font-weight="700">Monitor de resgates</text>
-<text x="32" y="66" font-size="13" fill="#666666" font-weight="400">Dados fictícios, gerados pelo próprio exemplo. Fonte: consultas SQL desta pasta.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img"><title>Painel do monitor de resgates com dados simulados</title><rect width="900" height="450" rx="10" fill="#ffffff" stroke="#dddddd"/><text x="32" y="44" font-size="22" fill="#191919" font-weight="700">Monitor de resgates</text>
+<text x="32" y="66" font-size="13" fill="#666666" font-weight="400">Dados simulados, gerados pelo próprio exemplo. Fonte: consultas SQL desta pasta.</text>
 <text x="32" y="106" font-size="13" fill="#666666" font-weight="400">Pedidos</text>
 <text x="32" y="138" font-size="28" fill="#191919" font-weight="700">600</text>
 <text x="244" y="106" font-size="13" fill="#666666" font-weight="400">Vouchers emitidos</text>

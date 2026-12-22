@@ -9,7 +9,7 @@
   - Gráficos: Apache ECharts 5 (licença Apache 2.0), em vendor/echarts.min.js.
   - Tabelas: HTML próprio. Estilos com prefixo "sp-" para não colidir com o admin.
   - Dados: API descrita em api/openapi.yaml. Base da API em window.SALDOS_API.
-  - Demonstração: aberto direto do arquivo, usa mock/demo-api.js, com dados fictícios.
+  - Demonstração: aberto direto do arquivo, usa mock/demo-api.js, com dados simulados.
     Em produção, REMOVER a linha do demo-api.js.
 -->
 <script src="vendor/echarts.min.js"></script>
@@ -81,7 +81,7 @@ table.sp-tbl{width:100%;border-collapse:collapse;font-size:13px}
     <div><div class="sp-crumb">Relatórios › Saldos dos programas</div><h1 class="sp-h1">Saldos dos programas</h1></div>
     <button class="sp-btn sp-prim" id="sp-exportar">Exportar CSV</button>
   </header>
-  <div id="sp-demo" class="sp-demo" hidden>Demonstração com dados fictícios. Período até 23/11/2026, com 7, 30 ou 90 dias. Filtros de vertical e busca filtram só as tabelas.</div>
+  <div id="sp-demo" class="sp-demo" hidden>Demonstração com dados simulados. Período até 23/11/2026, com 7, 30 ou 90 dias. Filtros de vertical e busca filtram só as tabelas.</div>
 
   <section class="sp-card" aria-label="Filtros">
     <div class="sp-filtros">

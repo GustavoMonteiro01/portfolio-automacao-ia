@@ -88,7 +88,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="distribuicao_leads", description=__doc__)
     parser.add_argument("--config", default="config", help="pasta de configuração")
     comandos = parser.add_subparsers(dest="comando", required=True)
-    comandos.add_parser("demo", help="roda os 8 cenários com dados fictícios")
+    comandos.add_parser("demo", help="roda os 8 cenários com dados simulados")
     servir = comandos.add_parser("servir", help="inicia o serviço")
     servir.add_argument("--endereco", default="127.0.0.1")
     servir.add_argument("--porta", type=int, default=8080)

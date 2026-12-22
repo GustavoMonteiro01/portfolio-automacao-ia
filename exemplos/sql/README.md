@@ -1,13 +1,13 @@
 # Mini-BI do monitor de resgates (SQL)
 
-Exemplo do [case 06](../../cases/06-monitor-resgates.md) e da regra de status final do [case 04](../../cases/04-conciliacao-parceiros.md), em **SQLite** (já vem com o Python). Os dados são **100% fictícios** e saem de um gerador com semente fixa, então rodar duas vezes dá o mesmo resultado.
+Exemplo do [case 06](../../cases/06-monitor-resgates.md) e da regra de status final do [case 04](../../cases/04-conciliacao-parceiros.md), em **SQLite** (já vem com o Python). Os dados são **100% simulados** e saem de um gerador com semente fixa, então rodar duas vezes dá o mesmo resultado.
 
 ```bash
 python -m exemplos.sql.kpis                  # imprime os KPIs
 python -m exemplos.sql.kpis --salvar base.db # grava a base (substitui se já existir) para abrir no DBeaver ou no Power BI via ODBC
 ```
 
-![Painel do monitor de resgates com dados fictícios](painel.svg)
+![Painel do monitor de resgates com dados simulados](painel.svg)
 
 O painel é gerado das mesmas consultas por [`painel.py`](painel.py) (`make painel`). Um teste acusa se a imagem publicada ficar diferente do que o código gera.
 
